@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Levante dos Bichos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Plano: a página é uma ladeira de Olinda à noite. Começa num escritório cinza que racha,
+   e desce para o carnaval: letreiro de rua (Bungee), cores de sombrinha de frevo sobre o escuro,
+   e uma "pule" de jogo do bicho como peça-assinatura. Mundo visual único (tema fixo). */
+:root{
+  --noite:#140f22;
+  --noite-2:#1f1834;
+  --giz:#fbf6ee;
+  --giz-2:#c9c1d8;
+  --vermelho:#ff3d3d;
+  --amarelo:#ffcf2e;
+  --verde:#18d18a;
+  --azul:#3d7dff;
+  --rosa:#ff5ba8;
+  --laranja:#ff8a1f;
+  --roxo:#a974ff;
+  --ciano:#2fd6e6;
+  --cinza-escritorio:#e4e5e9;
+  --cinza-texto:#4a4d55;
+  --display:"Bungee", "Arial Black", Impact, sans-serif;
+  --display-sombra:"Bungee Shade", "Bungee", "Arial Black", sans-serif;
+  --corpo:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.hero-grid>*,.jogo-grid>*,.insc-grid>*,.manif-grid>*{min-width:0}
+html,body{margin:0}
+body{background:var(--noite);color:var(--giz);font-family:var(--corpo);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--amarelo)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--amarelo);outline-offset:3px;border-radius:4px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* faixa de sombrinha */
+.faixa{height:10px;background:repeating-linear-gradient(90deg,var(--vermelho) 0 60px,var(--amarelo) 60px 120px,var(--verde) 120px 180px,var(--azul) 180px 240px)}
+
+/* NAV */
+nav.topo{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--noite) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid #ffffff14}
+nav.topo .wrap{display:flex;align-items:center;gap:18px;height:56px;overflow-x:auto;scrollbar-width:none}
+nav.topo .marca{font-family:var(--display);font-size:15px;color:var(--amarelo);white-space:nowrap;text-decoration:none}
+nav.topo .links{display:flex;gap:16px;margin-left:auto}
+nav.topo .links a{color:var(--giz-2);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+nav.topo .links a:hover{color:var(--giz)}
+nav.topo .links a.cta{color:var(--noite);background:var(--amarelo);padding:6px 12px;border-radius:999px}
+
+/* HERO */
+.hero{position:relative;padding:40px 0 56px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.titulo{font-family:var(--display);font-size:clamp(52px,9vw,118px);line-height:.88;letter-spacing:-.01em;text-transform:uppercase}
+.titulo span{display:block}
+.sigla{display:inline-flex;align-items:center;gap:10px;margin-bottom:14px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--giz-2)}
+.sigla b{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.04em;color:var(--noite);background:var(--verde);padding:3px 8px;border-radius:4px}
+.titulo .l1{color:var(--giz)}
+.titulo .l2{color:var(--amarelo);text-shadow:4px 4px 0 var(--vermelho),8px 8px 0 var(--azul)}
+.titulo .l3{color:var(--rosa)}
+.sub{margin-top:22px;font-size:20px;max-width:30ch;color:var(--giz-2)}
+.sub strong{color:var(--giz)}
+.contagem{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.contagem .bloco{background:var(--noite-2);border:1px solid #ffffff1c;border-radius:10px;padding:8px 14px;min-width:78px;text-align:center}
+.contagem .num{font-family:var(--display);font-size:30px;line-height:1;font-variant-numeric:tabular-nums;color:var(--verde)}
+.contagem .rot{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--giz-2)}
+.contagem .legenda{align-self:center;font-size:14px;color:var(--giz-2);max-width:22ch}
+.hero-acoes{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;border-radius:999px;padding:13px 22px;font-weight:800;font-size:16px;text-decoration:none;transition:transform .15s ease, box-shadow .15s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-amarelo{background:var(--amarelo);color:var(--noite);box-shadow:4px 4px 0 var(--vermelho)}
+.btn-contorno{background:transparent;color:var(--giz);box-shadow:inset 0 0 0 2px var(--giz)}
+.btn-verde{background:var(--verde);color:var(--noite);box-shadow:4px 4px 0 var(--azul)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ESCRITÓRIO */
+.escritorio{position:relative;background:var(--cinza-escritorio);color:var(--cinza-texto);border-radius:10px;box-shadow:0 30px 60px #0008;font-family:var(--mono);font-size:14px;transform:rotate(1.5deg);transform-origin:50% 0;transition:transform .2s}
+.escritorio .barra{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#cfd1d6;border-radius:10px 10px 0 0;border-bottom:1px solid #b9bcc3}
+.escritorio .barra i{width:11px;height:11px;border-radius:50%;background:#9da1a9;display:block}
+.escritorio .barra b{margin-left:8px;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.escritorio ul{list-style:none;margin:0;padding:6px 0;height:262px;overflow:hidden;position:relative}
+.escritorio li.nova{animation:chega .55s cubic-bezier(.2,.8,.3,1)}
+.escritorio li.nova .bolinha{background:var(--azul)}
+.escritorio li.nova .de::after{content:"NOVA";margin-left:8px;font-size:10px;letter-spacing:.08em;color:#fff;background:var(--azul);padding:1px 5px;border-radius:3px;vertical-align:1px}
+@keyframes chega{from{transform:translateY(-100%);opacity:0;background:#fff7c2}to{transform:none;opacity:1;background:transparent}}
+.escritorio .barra b .cont{font-variant-numeric:tabular-nums;color:#b4232a}
+.escritorio .barra b .cont.pulo{animation:pulo .4s}
+@keyframes pulo{50%{transform:scale(1.25)}}
+.alarme{display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px;background:repeating-linear-gradient(-45deg,#ffcf2e 0 10px,#140f22 10px 20px)}
+.alarme small{font-family:var(--corpo);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#140f22;background:#ffcf2e;padding:2px 6px;border-radius:4px;line-height:1.2;max-width:12ch}
+.escritorio li{display:grid;grid-template-columns:18px 1fr auto;gap:10px;padding:9px 14px;border-bottom:1px solid #d3d5da;align-items:start}
+.escritorio li .bolinha{width:9px;height:9px;border-radius:50%;background:#7d828c;margin-top:6px}
+.escritorio li .hora{color:#8a8e97;font-size:12px}
+.escritorio li .de{font-weight:600;color:#33363c}
+.escritorio .rodape{padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.escritorio .carregando{display:flex;align-items:center;gap:8px;font-size:12px;color:#7d828c}
+.escritorio .carregando::before{content:"";width:12px;height:12px;border:2px solid #9da1a9;border-top-color:transparent;border-radius:50%;animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.btn-chega{font-family:var(--corpo);background:var(--vermelho);color:#fff;border:0;border-radius:8px;padding:11px 16px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 0 0 0 #ff3d3daa;animation:sirene 1s steps(1,end) infinite, onda 1s ease-out infinite}
+.btn-chega:hover{animation-play-state:paused;background:#ff1f1f}
+@keyframes sirene{0%{background:#ff3d3d;color:#fff}50%{background:#8f0d0d;color:#ffcf2e}}
+@keyframes onda{0%{box-shadow:0 0 0 0 #ff3d3dcc}100%{box-shadow:0 0 0 16px #ff3d3d00}}
+.escritorio.caiu{animation:cai 1.1s cubic-bezier(.55,0,.75,.2) forwards}
+@keyframes cai{0%{transform:rotate(1.5deg)}20%{transform:rotate(-6deg) translateY(-10px)}100%{transform:rotate(38deg) translateY(140vh);opacity:.2}}
+.pos-escritorio{display:none;text-align:center;padding:30px 10px}
+.pos-escritorio p{font-family:var(--display);font-size:26px;color:var(--amarelo);margin:0 0 6px}
+.pos-escritorio small{color:var(--giz-2)}
+.hero.levantado .pos-escritorio{display:block}
+
+/* SEÇÕES */
+section.secao{padding:84px 0;position:relative}
+.olho{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--verde);margin-bottom:12px}
+.h2{font-family:var(--display);font-size:clamp(34px,5.4vw,64px);line-height:.95;text-transform:uppercase}
+.h2 em{font-style:normal;color:var(--amarelo)}
+.lead{font-size:20px;max-width:62ch;color:var(--giz-2);margin-top:16px}
+
+/* MANIFESTO */
+.manifesto{background:var(--noite-2)}
+.manif-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;margin-top:40px}
+.manif-grid p{margin:0;font-size:19px;max-width:58ch}
+.manif-grid p.grande{grid-column:1/-1;font-family:var(--display);font-size:clamp(24px,3.4vw,40px);line-height:1.1;color:var(--giz);max-width:none;text-transform:uppercase}
+.manif-grid p.grande b{color:var(--rosa);font-weight:400}
+.ficha{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ficha > div{border:2px solid var(--giz);border-radius:12px;padding:18px;position:relative;background:var(--noite)}
+.ficha .ano{font-family:var(--display);font-size:44px;line-height:1;color:var(--amarelo)}
+.ficha .ano.v{color:var(--vermelho)} .ficha .ano.a{color:var(--ciano)}
+.ficha p{font-size:16px;margin-top:8px;color:var(--giz-2)}
+.tradicao{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.tradicao span{font-family:var(--display);font-size:clamp(15px,1.8vw,19px);padding:10px 16px;border-radius:999px;background:var(--noite);border:2px solid currentColor}
+.fecho{grid-column:1/-1;font-family:var(--display);font-size:clamp(26px,4vw,48px);line-height:1;text-transform:uppercase;color:var(--amarelo)}
+
+/* JOGO DO BICHO */
+.jogo-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;margin-top:40px;align-items:start}
+.cartela{background:var(--giz);color:var(--noite);border-radius:16px;padding:26px;box-shadow:8px 8px 0 var(--verde)}
+.cartela .passo{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6a5f80;display:flex;justify-content:space-between;gap:8px}
+.progresso{height:8px;background:#e5dfee;border-radius:99px;margin:10px 0 18px;overflow:hidden}
+.progresso i{display:block;height:100%;width:0;background:var(--rosa);transition:width .3s}
+.cartela h3{font-family:var(--corpo);font-weight:800;font-size:clamp(22px,2.8vw,30px);line-height:1.15}
+.opcoes{display:grid;gap:10px;margin-top:18px}
+.opcoes button{text-align:left;background:#fff;border:2px solid var(--noite);border-radius:12px;padding:14px 16px;font-size:17px;cursor:pointer;display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;color:var(--noite);transition:transform .12s, background .12s}
+.opcoes button:hover{transform:translateX(4px);background:#fff7d6}
+.opcoes button .letra{font-family:var(--display);font-size:16px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--noite);color:var(--amarelo)}
+.cartela .voltar{margin-top:14px;background:none;border:0;color:#6a5f80;cursor:pointer;text-decoration:underline;padding:4px 0}
+
+/* PULE (resultado) */
+.pule{background:#fffdf5;color:var(--noite);border-radius:6px;padding:22px 22px 18px;position:relative;box-shadow:0 20px 40px #0007;font-family:var(--mono);transform:rotate(-1.2deg)}
+.pule::before,.pule::after{content:"";position:absolute;left:0;right:0;height:10px;background:radial-gradient(circle at 6px -2px,transparent 6px,#fffdf5 6.5px) repeat-x;background-size:14px 10px}
+.pule::before{top:-9px;transform:scaleY(-1)}
+.pule::after{bottom:-9px}
+.pule .cab{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:2px dashed #2a2140;padding-bottom:8px}
+.pule .grupo{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:16px 0 8px}
+.pule .gnum{font-family:var(--display);font-size:64px;line-height:.9;color:var(--c,var(--vermelho))}
+.pule .gnome{font-family:var(--display);font-size:28px;line-height:1;text-transform:uppercase}
+.pule .gtit{font-family:var(--corpo);font-weight:800;font-size:17px;color:#5a4d75;margin-top:4px}
+.pule .dezenas{display:flex;gap:8px;margin:10px 0 12px}
+.pule .dezenas span{border:2px solid #2a2140;border-radius:6px;padding:4px 8px;font-weight:600;font-variant-numeric:tabular-nums}
+.pule .desc{font-family:var(--corpo);font-size:16px;line-height:1.5;margin:0}
+.pule .afin{font-family:var(--corpo);font-size:14px;color:#5a4d75;margin-top:10px}
+.pule .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;font-family:var(--corpo)}
+.pule .acoes .btn{font-size:15px;padding:10px 16px}
+.pule.vazia{transform:rotate(1deg);opacity:.95}
+.pule.vazia .gnum{color:#cfc8dc}
+.tabela-bichos{margin-top:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tabela-bichos > div{border:1px solid #ffffff22;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.25}
+.tabela-bichos b{display:block;font-family:var(--display);font-size:18px;font-weight:400}
+
+/* INSCRIÇÃO */
+.inscricao{background:linear-gradient(180deg,var(--noite) 0%,#1a1430 100%)}
+.insc-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;align-items:start}
+form.ficha-insc{background:var(--noite-2);border:2px solid #ffffff1f;border-radius:18px;padding:26px;display:grid;gap:16px}
+.toggle{display:grid;grid-template-columns:1fr 1fr;background:var(--noite);border-radius:12px;padding:4px;gap:4px}
+.toggle label{text-align:center;padding:10px;border-radius:9px;cursor:pointer;font-weight:800;color:var(--giz-2)}
+.toggle input{position:absolute;opacity:0;pointer-events:none}
+.toggle input:checked + span{color:var(--noite)}
+.toggle label:has(input:checked){background:var(--amarelo);color:var(--noite)}
+.toggle label:has(input:focus-visible){outline:3px solid var(--amarelo);outline-offset:2px}
+.campo{display:grid;gap:6px}
+.campo label{font-weight:800;font-size:15px}
+.campo .dica{font-size:13px;color:var(--giz-2)}
+.campo input,.campo select,.campo textarea{background:var(--noite);color:var(--giz);border:2px solid #ffffff2a;border-radius:10px;padding:12px 14px;font-size:16px;width:100%}
+.campo textarea{resize:vertical;min-height:84px}
+.campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--amarelo);outline:none}
+.contador{font-size:12px;color:var(--giz-2);text-align:right;font-variant-numeric:tabular-nums}
+.msg{border-radius:10px;padding:12px 14px;font-size:15px;display:none}
+.msg.on{display:block}
+.msg.ok{background:#18d18a22;border:1px solid var(--verde)}
+.msg.erro{background:#ff3d3d22;border:1px solid var(--vermelho)}
+.msg.info{background:#3d7dff22;border:1px solid var(--azul)}
+.lado-insc h3{font-family:var(--display);font-size:24px;text-transform:uppercase;color:var(--rosa)}
+.lado-insc ol{padding-left:22px;margin:14px 0 0;display:grid;gap:12px}
+.lado-insc li{font-size:17px}
+.minhas{margin-top:28px;display:grid;gap:10px}
+.minhas .item{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--noite-2);border-radius:12px;padding:12px 14px;border-left:6px solid var(--c,var(--verde))}
+.minhas .item small{color:var(--giz-2);display:block}
+.minhas button{background:none;border:1px solid #ffffff40;color:var(--giz-2);border-radius:8px;padding:6px 10px;cursor:pointer}
+
+/* BICHÁRIO */
+.bichario-topo{display:flex;justify-content:space-between;gap:20px;align-items:end;flex-wrap:wrap}
+.placar{display:flex;gap:12px;flex-wrap:wrap}
+.placar div{background:var(--noite-2);border-radius:12px;padding:10px 16px;text-align:center}
+.placar b{display:block;font-family:var(--display);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.placar small{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--giz-2)}
+.rede-box{margin-top:30px;background:#0d0a18;border-radius:18px;border:1px solid #ffffff17;position:relative;overflow:hidden}
+#rede{display:block;width:100%;height:440px}
+.rede-legenda{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--giz-2);pointer-events:none}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.filtros button{background:var(--noite-2);color:var(--giz-2);border:1px solid #ffffff26;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600}
+.filtros button[aria-pressed="true"]{background:var(--giz);color:var(--noite)}
+.especies{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.especie{background:var(--noite-2);border-radius:16px;padding:18px;border-top:6px solid var(--c);display:flex;flex-direction:column;gap:8px;min-height:190px}
+.especie .topo-esp{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.especie .g{font-family:var(--display);font-size:38px;line-height:.9;color:var(--c)}
+.especie .qtd{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;text-align:right}
+.especie .qtd small{display:block;font-family:var(--corpo);font-size:12px;color:var(--giz-2);font-weight:600}
+.especie h3{font-family:var(--display);font-size:20px;text-transform:uppercase;font-weight:400}
+.especie .tit{font-size:14px;color:var(--giz-2);margin-top:-4px}
+.especie .nova{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--noite);background:var(--c);border-radius:4px;padding:2px 6px;align-self:flex-start}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.chips span{font-size:13px;background:#ffffff12;border-radius:999px;padding:4px 10px}
+.chips span.com{background:color-mix(in srgb,var(--c) 28%,transparent);font-weight:600}
+.vazio-esp{font-size:14px;color:var(--giz-2);margin-top:auto}
+
+/* ASSEMBLEIA */
+.assembleia{background:var(--noite-2)}
+.mural{margin-top:36px;columns:3 260px;column-gap:16px}
+.angustia{break-inside:avoid;margin:0 0 16px;background:var(--giz);color:var(--noite);border-radius:4px;padding:16px 16px 12px;font-size:17px;line-height:1.4;box-shadow:3px 3px 0 var(--c,var(--rosa))}
+.angustia:nth-child(3n){transform:rotate(-1deg)} .angustia:nth-child(3n+1){transform:rotate(.8deg)}
+.angustia footer{margin-top:10px;font-family:var(--mono);font-size:12px;color:#5a4d75;display:flex;justify-content:space-between;gap:8px}
+.angustia.convite{background:transparent;color:var(--giz);border:2px dashed #ffffff50;box-shadow:none}
+
+footer.rodape{padding:48px 0 60px;color:var(--giz-2);font-size:15px}
+footer.rodape .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer.rodape b{font-family:var(--display);color:var(--giz);font-weight:400}
+
+#confete{position:fixed;inset:0;pointer-events:none;z-index:100}
+
+/* RESPONSIVO */
+@media (max-width: 900px){
+  .hero-grid,.jogo-grid,.insc-grid{grid-template-columns:1fr}
+  .manif-grid{grid-template-columns:1fr}
+  .ficha{grid-template-columns:1fr}
+  .tabela-bichos{grid-template-columns:repeat(2,1fr)}
+  #rede{height:360px}
+  nav.topo .links a:not(.cta){display:none}
+}
+@media (max-width: 480px){
+  body{font-size:16px}
+  section.secao{padding:60px 0}
+  .cartela,form.ficha-insc{padding:18px}
+  .pule .gnum{font-size:50px}
+  .escritorio{transform:none;font-size:13px}
+  .escritorio li{grid-template-columns:12px 1fr}
+  .escritorio li .hora{display:none}
+  .escritorio ul{height:300px}
+  .alarme small{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .escritorio.caiu{display:none}
+}
+
+/* ---------- v2 ---------- */
+.placar{display:flex;gap:12px;flex-wrap:wrap}
+.placar div{background:var(--noite-2);border-radius:12px;padding:10px 16px;text-align:center}
+.placar b{display:block;font-family:var(--display);font-size:34px;line-height:1;font-variant-numeric:tabular-nums;font-weight:400}
+.placar small{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--giz-2)}
+.cabeca-secao{display:flex;justify-content:space-between;gap:20px;align-items:end;flex-wrap:wrap}
+
+/* CAMISA 3D */
+.camisa-cena{perspective:1400px;width:100%;max-width:440px;aspect-ratio:400/450;margin:0 auto;position:relative}
+.camisa-giro{position:absolute;inset:0;transform-style:preserve-3d;animation:girar 11s cubic-bezier(.6,0,.4,1) infinite}
+.camisa-cena:hover .camisa-giro{animation-play-state:paused}
+.camisa-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.camisa-face.costas{transform:rotateY(180deg)}
+.camisa-face svg{width:100%;height:100%;display:block;filter:drop-shadow(0 26px 30px #0009)}
+.camisa-face .tecido{transition:fill .6s ease}
+@keyframes girar{0%,34%{transform:rotateY(0)}50%,84%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.lado-camisa{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.lado-camisa span{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--giz-2)}
+.camisa-cena.parada .camisa-giro{animation:none;transition:transform .7s cubic-bezier(.6,0,.4,1)}
+.camisa-cena.parada.mostra-costas .camisa-giro{transform:rotateY(180deg)}
+.btn-virar{display:none;margin:12px auto 0;background:none;border:1px solid #ffffff40;color:var(--giz);border-radius:999px;padding:8px 14px;cursor:pointer}
+
+/* PALCO PARALLAX */
+.palco{position:relative}
+.palco-fixo{position:sticky;top:56px;height:calc(100vh - 56px);height:calc(100svh - 56px);overflow:hidden;display:flex;align-items:center}
+.palco-fundo{position:absolute;inset:0;pointer-events:none;transition:background-color .8s ease}
+.palco-eco{position:absolute;left:-2%;right:-2%;top:50%;font-family:var(--display);font-size:clamp(90px,20vw,280px);line-height:.85;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:2px #ffffff14;will-change:transform;text-align:center}
+.palco-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;width:100%}
+.palco-grid>*{min-width:0}
+.palco-texto{transition:opacity .35s ease, transform .35s ease}
+.palco-texto.saindo{opacity:0;transform:translateY(24px)}
+.palco-idx{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--giz-2);text-transform:uppercase}
+.palco-especie{overflow-wrap:anywhere;font-family:var(--display);font-size:clamp(40px,5.6vw,78px);line-height:.9;text-transform:uppercase;margin-top:8px;color:var(--c-acento,var(--amarelo))}
+.palco-com{font-family:var(--display);font-size:clamp(20px,2.6vw,30px);margin-top:10px;text-transform:uppercase}
+.palco-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.palco-meta span{font-size:14px;font-weight:600;border:1px solid #ffffff33;border-radius:999px;padding:5px 12px;display:inline-flex;align-items:center;gap:8px}
+.palco-meta .amostra{width:14px;height:14px;border-radius:50%;border:1px solid #ffffff66;display:inline-block}
+.palco-desc{font-size:18px;margin-top:18px;max-width:52ch}
+.palco-hist{font-size:16px;margin-top:10px;color:var(--giz-2);max-width:52ch;font-style:italic}
+.palco-acoes{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.palco-pontos{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:3}
+.palco-pontos button{width:12px;height:12px;border-radius:50%;border:2px solid var(--giz);background:transparent;padding:0;cursor:pointer}
+.palco-pontos button[aria-current="true"]{background:var(--giz);transform:scale(1.25)}
+.palco-vazio{padding:60px 0;text-align:center;color:var(--giz-2)}
+.dica-rolar{font-family:var(--mono);font-size:12px;color:var(--giz-2);margin-top:26px;letter-spacing:.08em;text-transform:uppercase}
+
+/* JOGO v2 */
+.res-tribos{display:grid;gap:8px;margin-top:12px;font-family:var(--corpo)}
+.res-tribos button{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:2px solid var(--noite);border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:800;color:var(--noite)}
+.res-tribos i{width:18px;height:18px;border-radius:50%;border:1px solid #0003;flex:none}
+.pule-arte{width:76px;height:76px;flex:none}
+
+/* FORM v2 */
+.grupo-campos{display:grid;gap:16px}
+.cores{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cores label{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid #ffffff40;position:relative}
+.cores input[type=radio]{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.cores label:has(input:checked){outline:3px solid var(--amarelo);outline-offset:2px}
+.cores label:has(input:focus-visible){outline:3px dashed var(--amarelo);outline-offset:2px}
+.cores .custom{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--giz-2)}
+.cores input[type=color]{width:40px;height:34px;padding:0;border:2px solid #ffffff40;border-radius:8px;background:none;cursor:pointer}
+.tracos{display:grid;gap:14px;background:var(--noite);border-radius:12px;padding:14px}
+.traco{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-size:14px}
+.traco span:first-child{text-align:right}
+.traco input{width:min(180px,40vw);accent-color:var(--amarelo)}
+.previa{position:sticky;top:76px}
+.previa h3{font-family:var(--display);font-size:22px;text-transform:uppercase;color:var(--rosa);margin-bottom:10px}
+.previa p{font-size:15px;color:var(--giz-2)}
+
+/* DIREITOS & DEVERES */
+.dd-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+.dd-col{border-radius:18px;padding:26px;border:2px solid var(--c)}
+.dd-col h3{font-family:var(--display);font-size:28px;text-transform:uppercase;color:var(--c);font-weight:400}
+.dd-col ol{margin:16px 0 0;padding:0;list-style:none;counter-reset:dd;display:grid;gap:14px}
+.dd-col li{counter-increment:dd;display:grid;grid-template-columns:40px 1fr;gap:12px;font-size:17px}
+.dd-col li::before{content:counter(dd,decimal-leading-zero);font-family:var(--display);font-size:22px;color:var(--c);line-height:1.2}
+.dd-col li b{display:block}
+.dd-rodape{margin-top:22px;font-family:var(--display);font-size:clamp(18px,2.2vw,24px);text-transform:uppercase;line-height:1.2;color:var(--giz)}
+.dd-rodape em{font-style:normal;color:var(--amarelo)}
+
+/* SUSTENTABILIDADE */
+.sust{background:var(--noite-2)}
+.sust-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;margin-top:40px;align-items:start}
+.sust-grid>*{min-width:0}
+.fontes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fonte{background:var(--noite);border-radius:14px;padding:18px;border-left:6px solid var(--c)}
+.fonte b{font-family:var(--display);font-weight:400;font-size:18px;text-transform:uppercase;display:block;color:var(--c)}
+.fonte p{margin:6px 0 0;font-size:15px;color:var(--giz-2)}
+.divisao{background:var(--giz);color:var(--noite);border-radius:16px;padding:22px}
+.divisao h3{font-family:var(--display);font-size:20px;text-transform:uppercase;font-weight:400}
+.divisao .rotulo-prop{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--noite);color:var(--amarelo);border-radius:4px;padding:2px 6px;display:inline-block;margin-top:6px}
+.barra-div{display:flex;height:54px;border-radius:10px;overflow:hidden;margin:18px 0 12px;border:2px solid var(--noite)}
+.barra-div div{display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:18px;color:var(--noite)}
+.legenda-div{display:grid;gap:10px;font-size:15px}
+.legenda-div div{display:grid;grid-template-columns:16px 1fr;gap:10px;align-items:start}
+.legenda-div i{width:16px;height:16px;border-radius:4px;margin-top:3px;border:1px solid #0003}
+.paga{margin-top:20px}
+.paga h3{font-family:var(--display);font-size:20px;text-transform:uppercase;font-weight:400;color:var(--verde)}
+.paga ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+.transparencia{margin-top:22px;border:2px dashed #ffffff40;border-radius:14px;padding:16px;font-size:16px}
+
+@media (max-width: 900px){
+  .palco-grid{grid-template-columns:1fr;gap:6px}
+  .palco-grid .camisa-cena{max-width:min(250px,34vh)}
+  .palco-desc{font-size:15px;margin-top:10px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .palco-hist{display:none}
+  .palco-especie{font-size:clamp(36px,11vw,56px)}
+  .palco-pontos{right:8px}
+  .dd-grid,.sust-grid,.fontes{grid-template-columns:1fr}
+  .previa{position:static}
+}
+@media (prefers-reduced-motion: reduce){
+  .camisa-giro{animation:none}
+  .btn-virar{display:block}
+}
+
+
+/* ---------- BICHÁRIO: slides ---------- */
+section.bich{padding:8px 0 70px;position:relative}
+.criterios{background:#ffffff0d;border:1px solid #ffffff22;border-radius:16px;padding:20px 22px;margin:8px 0 22px}
+.criterios h3{font-family:var(--display);font-size:22px;text-transform:uppercase;font-weight:400}
+.criterios>p{color:var(--giz-2);max-width:70ch;margin:8px 0 0}
+.crit-barra{display:flex;height:44px;border-radius:10px;overflow:hidden;margin:16px 0 14px;border:2px solid var(--giz)}
+.crit-barra div{display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:14px;color:var(--noite);text-align:center;padding:0 6px}
+.crit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.crit-grid>div{border-left:4px solid var(--c);padding:2px 0 2px 12px;display:grid;gap:4px;font-size:15px}
+.crit-grid b{font-size:16px}
+.crit-grid em{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--c);color:var(--noite);border-radius:4px;padding:1px 6px;margin-left:6px}
+.crit-grid span{color:var(--giz-2)}
+.abas-wrap{position:relative}
+.abas{display:flex;flex-wrap:wrap;gap:8px}
+.abas button{font-family:var(--corpo);font-weight:800;font-size:14px;border:2px solid var(--giz);background:transparent;color:var(--giz);border-radius:999px;padding:8px 14px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.abas button small{font-weight:600;color:var(--giz-2);font-size:12px;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.abas button[aria-selected="true"]{background:var(--amarelo);border-color:var(--amarelo);color:var(--noite)}
+.abas button[aria-selected="true"] small{color:var(--noite)}
+.abas button:disabled{opacity:.4;cursor:not-allowed}
+.outros-lista{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 8px);max-width:520px;max-height:320px;overflow:auto;background:var(--giz);color:var(--noite);border-radius:14px;padding:8px;display:grid;gap:4px;box-shadow:0 20px 40px #0008}
+.outros-lista[hidden]{display:none!important}
+.outros-lista button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;border-radius:8px;padding:10px;cursor:pointer;font-weight:700;color:var(--noite);font-family:var(--corpo)}
+.outros-lista button:hover,.outros-lista button:focus-visible{background:#140f2212}
+.outros-lista i{width:16px;height:16px;border-radius:50%;border:1px solid #0004;flex:none}
+.outros-lista small{margin-left:auto;font-family:var(--mono);font-size:12px;color:#5a4d75}
+.slides-wrap{position:relative;margin-top:18px}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:34px 0;background:color-mix(in srgb,var(--c,#fbf6ee) 16%,var(--noite));transition:background .5s}
+.slide-in{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;width:min(1180px,100% - 120px);margin:0 auto}
+.slide-in>*{min-width:0}
+.slide .camisa-giro{animation-play-state:paused}
+.slide.ativo .camisa-giro{animation-play-state:running}
+.slide-idx{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--giz-2);text-transform:uppercase}
+.slide-esp{overflow-wrap:anywhere;font-family:var(--display);font-size:clamp(40px,5.6vw,78px);line-height:.9;text-transform:uppercase;margin-top:8px;color:var(--ac,var(--amarelo))}
+.slide-com{font-family:var(--display);font-size:clamp(20px,2.6vw,30px);margin-top:10px;text-transform:uppercase}
+.slide-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.slide-meta span{font-size:14px;font-weight:600;border:1px solid #ffffff33;border-radius:999px;padding:5px 12px;display:inline-flex;align-items:center;gap:8px}
+.slide-meta .amostra{width:14px;height:14px;border-radius:50%;border:1px solid #ffffff66;display:inline-block}
+.slide-desc{font-size:18px;margin-top:16px;max-width:52ch}
+.slide-hist{font-size:16px;margin-top:8px;color:var(--giz-2);max-width:52ch;font-style:italic}
+.pontos{margin-top:18px;max-width:460px;display:grid;gap:8px}
+.pontos-tit{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--giz-2)}
+.pontos-tit b{font-family:var(--display);font-size:26px;color:var(--giz);letter-spacing:0}
+.pt-linha{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;font-size:13px}
+.pt-linha .trilho{height:10px;border-radius:6px;background:#ffffff1f;overflow:hidden}
+.pt-linha .trilho i{display:block;height:100%;border-radius:6px}
+.pt-linha output{font-family:var(--mono);text-align:right;color:var(--giz-2)}
+.slide-acoes{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.aviso-arte{font-size:12.5px;color:var(--giz-2);text-align:center;margin:10px auto 0;max-width:46ch;font-style:italic;border:1px dashed #ffffff44;border-radius:8px;padding:6px 10px}
+.aviso-arte b{font-style:normal;color:var(--giz)}
+.seta{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:46px;height:46px;border-radius:50%;border:2px solid var(--giz);background:var(--noite);color:var(--giz);font-size:28px;line-height:1;cursor:pointer;padding:0 0 4px}
+.seta-e{left:10px}.seta-d{right:10px}
+.seta:disabled{opacity:.25;cursor:default}
+.bich-pontos{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.bich-pontos button{width:12px;height:12px;border-radius:50%;border:2px solid var(--giz);background:transparent;padding:0;cursor:pointer}
+.bich-pontos button[aria-current="true"]{background:var(--giz);transform:scale(1.25)}
+@media (max-width:900px){
+  .crit-grid{grid-template-columns:1fr}
+  .slide-in{grid-template-columns:1fr;gap:14px;width:calc(100% - 28px)}
+  .slide .camisa-cena{max-width:min(260px,60vw)}
+  .seta{top:auto;bottom:-6px;transform:none;width:40px;height:40px}
+  .slide-desc{font-size:16px}
+  .pt-linha{grid-template-columns:96px 1fr 48px}
+}
+</style>
+</head>
+<body>
+<canvas id="confete" aria-hidden="true"></canvas>
+<div class="faixa"></div>
+<nav class="topo" aria-label="Seções">
+  <div class="wrap">
+    <a class="marca" href="#topo">Levante dos Bichos</a>
+    <div class="links">
+      <a href="#manifesto">Manifesto</a>
+      <a href="#bichario-topo">Bichário</a>
+      <a href="#jogo">Jogo do Bicho</a>
+      <a href="#direitos">Estatuto</a>
+      <a href="#sustentabilidade">Sustentabilidade</a>
+      <a class="cta" href="#inscricao">Inscreva sua espécie</a>
+    </div>
+  </div>
+</nav>
+<header class="hero" id="topo">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="sigla"><b>T.C.M.</b><span>Troca Carnavalesca Mista</span></div>
+      <h1 class="titulo"><span class="l1">Levante</span><span class="l2">dos</span><span class="l3">Bichos</span></h1>
+      <p class="sub">O maior encontro de espécies do planeta, convocado por <strong>gente que não consegue juntar nem a própria equipe às nove da manhã.</strong> Carnaval de Olinda.</p>
+      <div class="contagem" aria-live="polite">
+        <div class="bloco"><div class="num" id="cd-d">--</div><div class="rot">dias</div></div>
+        <div class="bloco"><div class="num" id="cd-h">--</div><div class="rot">horas</div></div>
+        <div class="bloco"><div class="num" id="cd-m">--</div><div class="rot">min</div></div>
+        <div class="legenda">para o Sábado de Zé Pereira, 6 de fevereiro de 2027</div>
+      </div>
+      <div class="hero-acoes">
+        <a class="btn btn-amarelo" href="#jogo">Descobrir meu bicho</a>
+        <a class="btn btn-contorno" href="#inscricao">Inscrever minha espécie</a>
+      </div>
+    </div>
+    <div>
+      <div class="escritorio" id="escritorio" role="region" aria-label="Caixa de entrada do trabalho">
+        <div class="barra"><i></i><i></i><i></i><b><span class="cont" id="nao-lidas">247</span> não lidas · Caixa de entrada do Ecossistema</b></div>
+        <ul id="caixa" aria-live="off"></ul>
+        <div class="rodape">
+          <span class="carregando">Sincronizando sinergias…</span>
+          <div class="alarme"><small>Em caso de cansaço, aperte</small><button class="btn-chega" id="btn-chega" type="button">Chega. Vou pro carnaval.</button></div>
+        </div>
+      </div>
+      <div class="pos-escritorio" aria-live="polite">
+        <p>Escritório fechado.</p>
+        <small>Volta na Quarta-feira de Cinzas. Talvez.</small>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="faixa"></div>
+
+<section class="secao manifesto" id="manifesto">
+  <div class="wrap">
+    <div class="olho">Manifesto</div>
+    <h2 class="h2">Tem alguma coisa errada, <em>e todo mundo sente.</em></h2>
+    <div class="manif-grid">
+      <p>Faz tempo que a coisa vem fermentando. São vinte e cinco anexos por edital, três certidões vencidas e um prazo que termina num domingo. É o crachá pendurado no pescoço, o coffee break com pão de queijo frio e o "pitch" de cinco minutos para explicar uma vida inteira.</p>
+      <p>Todo ano prometem integração. Todo evento termina com "vamos marcar". Todo mundo fala em ecossistema, sinergia e colaboração, mas cada um continua isolado na sua sala. E ninguém na história da humanidade se conectou de verdade por trás de uma tela.</p>
+      <p class="grande">A angústia é antiga. <b>Nunca houve uma assembleia.</b></p>
+      <p>Acontece que esta terra tem experiência em bicho. Por aqui, leão já foi coroado; teve elefante que criou hino informal da cidade, Ema que geme alto, dragão que continua achando pouco, minhoca do tamanho de dragão, e boi de todo tipo. Bicho, em Olinda, nunca foi pouca coisa.</p>
+      <p>Mas, com tanto bicho na rua, ninguém nunca parou para perguntar o que eles sentem. Cada um saiu no seu dia, na sua ladeira, com a sua turma. Nunca se juntaram para falar das suas insatisfações. Está na hora do levante.</p>
+      <p>E se for para se levantar, que seja no carnaval! O único lugar onde o mundo inteiro se encontra sem precisar de convite. Na mesma ladeira, o turista de Nova York divide o passo com o vendedor de cerveja, o juiz vira pirata, a doutora vira caranguejo, e um boneco de quatro metros abraça um diretor sem saber quem ele é.</p>
+      <p>Por quatro dias, ninguém é mais importante que ninguém. Depois a Quarta-feira de Cinzas chega e tudo volta ao normal. Mas o que se vive na ladeira de Olinda não se esquece nunca mais. Ninguém sabe ainda quem é o quê. Mas se você leu até aqui reconhecendo cada linha, já sabe: você também é algum tipo de bicho!</p>
+      <p class="fecho">Os bichos cansaram de esperar. No carnaval, eles se levantam e encontram as várias espécies!</p>
+    </div>
+  </div>
+</section>
+<div class="faixa"></div>
+
+<div class="wrap cabeca-secao" id="bichario-topo" style="padding-top:84px;padding-bottom:8px">
+  <div>
+    <div class="olho">Bichário</div>
+    <h2 class="h2">As espécies <em>que já se levantaram</em></h2>
+    <p class="lead">Deslize de lado: cada espécie entra em cena com o seu bicho, a sua história e a sua camisa.</p>
+  </div>
+  <div class="placar" aria-live="polite">
+    <div><b id="p-tribos" style="color:var(--rosa)">0</b><small>comunidades</small></div>
+    <div><b id="p-esp" style="color:var(--verde)">0</b><small>espécies</small></div>
+  </div>
+</div>
+
+<section class="bich" id="bichario" aria-label="Bichário: as comunidades do Levante">
+  <div class="wrap">
+    <div class="abas-wrap">
+      <div class="abas" id="bich-abas" role="tablist" aria-label="Escolha o bicho"></div>
+      <div class="outros-lista" id="bich-outros" hidden></div>
+    </div>
+  </div>
+  <div class="slides-wrap">
+    <button class="seta seta-e" id="bich-ant" type="button" aria-label="Bicho anterior">‹</button>
+    <div class="slides" id="bich-slides" tabindex="0" aria-roledescription="carrossel" aria-label="Bichos do Levante"></div>
+    <button class="seta seta-d" id="bich-prox" type="button" aria-label="Próximo bicho">›</button>
+  </div>
+  <div class="wrap"><div class="bich-pontos" id="bich-pontos" aria-hidden="true"></div></div>
+</section>
+
+<section class="secao" id="jogo">
+  <div class="wrap">
+    <div class="olho">Jogo do Bicho do Levante</div>
+    <h2 class="h2">Que bicho <em>é você</em> na vida?</h2>
+    <p class="lead">Seis perguntas sobre domingo, festa, problema e carnaval. No fim, sai a sua pule com o bicho que mais combina com você, entre as espécies que já têm comunidade no Levante. Aqui não tem aposta: o prêmio é a espécie.</p>
+    <div class="jogo-grid">
+      <div class="cartela" id="cartela" aria-live="polite"></div>
+      <div>
+        <div class="pule vazia" id="pule">
+          <div class="cab"><span>Pule nº 0001</span><span>Extração: Zé Pereira 2027</span></div>
+          <div class="grupo"><div class="gnum">??</div><div><div class="gnome">Seu bicho</div><div class="gtit">Responda a cartela ao lado</div></div></div>
+          <div class="dezenas"><span>--</span><span>--</span><span>--</span><span>--</span></div>
+          <p class="desc">Quando você terminar, o resultado aparece aqui, com as comunidades desse bicho para você entrar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="secao inscricao" id="inscricao">
+  <div class="wrap">
+    <div class="olho">Inscrição</div>
+    <h2 class="h2">Traga <em>seu bicho</em></h2>
+    <p class="lead">Comunidades fundam uma espécie: escolhem o bicho, a cor da camisa e contam quem são. Pessoas entram numa comunidade que já existe.</p>
+    <div class="insc-grid">
+      <form class="ficha-insc" id="form" novalidate>
+        <div class="toggle" role="radiogroup" aria-label="Tipo de inscrição">
+          <label><input type="radio" name="tipo" id="tipo-com" value="comunidade" checked><span>Somos uma comunidade</span></label>
+          <label><input type="radio" name="tipo" id="tipo-pessoa" value="pessoa"><span>Sou uma pessoa</span></label>
+        </div>
+        <div class="campo">
+          <label for="f-nome" id="rot-nome">Nome da comunidade</label>
+          <input id="f-nome" maxlength="60" autocomplete="off" required>
+        </div>
+
+        <div class="grupo-campos" id="g-pessoa" hidden>
+          <div class="campo">
+            <label for="f-tribo">Em qual comunidade você entra?</label>
+            <select id="f-tribo"></select>
+            <span class="dica">Fez o Jogo do Bicho? O resultado já vem marcado. Só dá para entrar em espécies que já têm comunidade.</span>
+          </div>
+        </div>
+
+        <div class="grupo-campos" id="g-com">
+          <div class="campo">
+            <label for="f-especie">Bicho da comunidade</label>
+            <select id="f-especie"></select>
+          </div>
+          <div class="campo" id="campo-outro">
+            <label for="f-outro">Nome do bicho</label>
+            <input id="f-outro" maxlength="30" placeholder="Ex.: Cavalo-Marinho" autocomplete="off">
+          </div>
+          <fieldset class="campo" style="border:0;padding:0;margin:0">
+            <legend style="font-weight:800;font-size:15px;margin-bottom:6px">Cor da camisa da comunidade</legend>
+            <div class="cores" id="cores"></div>
+          </fieldset>
+          <div class="campo">
+            <label for="f-tamanho">Tamanho atual da comunidade</label>
+            <select id="f-tamanho">
+              <option value="">Escolha</option>
+              <option value="ate-10">Até 10 pessoas</option>
+              <option value="11-50">11 a 50 pessoas</option>
+              <option value="51-200">51 a 200 pessoas</option>
+              <option value="201-1000">201 a 1.000 pessoas</option>
+              <option value="1000+">Mais de 1.000 pessoas</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="f-venda">Racional de venda: quantas camisas vocês esperam vender?</label>
+            <select id="f-venda">
+              <option value="">Escolha</option>
+              <option value="ate-20">Até 20 camisas</option>
+              <option value="21-50">21 a 50 camisas</option>
+              <option value="51-100">51 a 100 camisas</option>
+              <option value="101-300">101 a 300 camisas</option>
+              <option value="300+">Mais de 300 camisas</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="f-venda-txt">Como chegaram nesse número? (opcional)</label>
+            <input id="f-venda-txt" maxlength="140" placeholder="Ex.: 40% dos nossos membros, mais convidados" autocomplete="off">
+                      </div>
+          <div class="campo">
+            <label for="f-descricao">Quem é a comunidade?</label>
+            <textarea id="f-descricao" maxlength="400" placeholder="O que vocês fazem, onde estão, quem faz parte."></textarea>
+            <div class="contador" id="c-descricao">0 / 400</div>
+          </div>
+          <div class="campo">
+            <label for="f-historia">Por que esse bicho?</label>
+            <textarea id="f-historia" maxlength="240" placeholder="O que esse bicho diz sobre o jeito da comunidade."></textarea>
+            <div class="contador" id="c-historia">0 / 240</div>
+          </div>
+          <div class="campo">
+            <span style="font-weight:800;font-size:15px">Temperamento do bicho</span>
+            <span class="dica">Usado no Jogo do Bicho para saber quem combina com a comunidade.</span>
+            <div class="tracos" id="tracos"></div>
+          </div>
+          <div class="campo">
+            <label for="f-link">Instagram ou site (opcional)</label>
+            <input id="f-link" maxlength="80" placeholder="@suacomunidade" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="f-angustia">Uma angústia para a assembleia (opcional)</label>
+          <textarea id="f-angustia" maxlength="140" placeholder="O que tira o sono, a paz ou a paciência."></textarea>
+          <div class="contador" id="c-angustia">0 / 140</div>
+        </div>
+        <div class="msg" id="msg" role="status"></div>
+        <button class="btn btn-verde" id="btn-enviar" type="submit">Fundar a espécie</button>
+        <div class="minhas" id="minhas" aria-live="polite"></div>
+      </form>
+      <div class="previa" id="previa">
+        <h3 id="previa-tit">Prévia da camisa</h3>
+        <div class="camisa-cena" id="previa-camisa"></div>
+        <button class="btn-virar" type="button" data-alvo="previa-camisa">Virar a camisa</button>
+        <p class="aviso-arte" id="aviso-previa"><b>Arte meramente ilustrativa.</b> O processo de design da camisa do ano será decidido em assembleia das espécies.</p>
+        <p id="previa-txt">Na frente, o bicho da comunidade pequeno no peito. Nas costas, a arte do Levante com todos os bichos. A cor é a que vocês escolherem.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="secao" id="direitos">
+  <div class="wrap">
+    <div class="olho">Estatuto dos Bichos</div>
+    <h2 class="h2">Direitos <em>e deveres</em> dos animais</h2>
+    <p class="lead">Cada espécie tem o seu jeito, mas todas seguem as mesmas regras. É o que garante que nenhum bicho fique maior que o bloco.</p>
+    <div class="dd-grid">
+      <div class="dd-col" style="--c:var(--verde)">
+        <h3>Direitos</h3>
+        <ol>
+          <li><div><b>Ala própria.</b>Fantasia, coreografia e jeito de brincar decididos pela comunidade.</div></li>
+          <li><div><b>Coleção própria.</b>Camisa na cor da comunidade, com o seu bicho no peito e o Levante inteiro nas costas.</div></li>
+          <li><div><b>Lugar na rede.</b>O bicho de cada espécie costurado no estandarte coletivo, ao lado dos outros.</div></li>
+          <li><div><b>Voz e voto.</b>Na Assembleia dos Bichos, cada espécie tem um voto, seja de dez ou de mil.</div></li>
+          <li><div><b>Contar a própria história.</b>Nos canais do Levante, com a marca comum à disposição.</div></li>
+          <li><div><b>Receber a sua parte.</b>Uma fatia do que a coleção da comunidade vender volta para ela.</div></li>
+        </ol>
+      </div>
+      <div class="dd-col" style="--c:var(--rosa)">
+        <h3>Deveres</h3>
+        <ol>
+          <li><div><b>Trazer a sua gente.</b>Mobilizar a comunidade e cuidar da ala no dia: água, segurança e crianças por perto.</div></li>
+          <li><div><b>Respeitar a casa.</b>O Sítio Histórico e quem mora nele: horário, som, lixo e patrimônio.</div></li>
+          <li><div><b>Vestir a marca comum.</b>Tudo que a comunidade produzir leva o Levante junto, sem apagar os outros bichos.</div></li>
+          <li><div><b>Aparecer na assembleia.</b>As decisões são coletivas, e quem falta concorda com o que foi decidido.</div></li>
+          <li><div><b>Alimentar o fundo comum.</b>Com a parte das vendas, com mutirão ou com as duas coisas.</div></li>
+          <li><div><b>Não vender o bloco.</b>Sem propaganda partidária e sem negociar marca por conta própria.</div></li>
+        </ol>
+      </div>
+    </div>
+    <p class="dd-rodape">Direito garantido: reclamar. <em>Dever correspondente: reclamar na assembleia, e não no grupo de WhatsApp.</em></p>
+  </div>
+</section>
+
+<section class="secao sust" id="sustentabilidade">
+  <div class="wrap">
+    <div class="olho">Modelo de sustentabilidade</div>
+    <h2 class="h2">Como o Levante <em>se paga</em></h2>
+    <p class="lead">Sem cordão, sem camarote e sem dono. O dinheiro vem de quatro fontes e volta para as comunidades e para a rua. Os percentuais abaixo são uma proposta para a primeira assembleia decidir.</p>
+    <div class="sust-grid">
+      <div>
+        <div class="fontes">
+          <div class="fonte" style="--c:var(--amarelo)"><b>Camisas</b><p>A fonte principal. Cada espécie vende a sua coleção, e cada camisa vendida divulga o Levante inteiro.</p></div>
+          <div class="fonte" style="--c:var(--ciano)"><b>Apoio cultural</b><p>Marcas apoiam o bloco, não uma espécie. Aparecem só na rede comum, com acordo da assembleia.</p></div>
+          <div class="fonte" style="--c:var(--rosa)"><b>Editais</b><p>Chamadas de cultura e carnaval, escritas em mutirão. Sim, com anexos.</p></div>
+          <div class="fonte" style="--c:var(--verde)"><b>Vaquinha do bicho</b><p>Contribuição voluntária de quem quer ver o Levante na rua e ainda não tem bicho.</p></div>
+        </div>
+        <div class="paga">
+          <h3>O que o fundo comum paga</h3>
+          <ul>
+            <li>Orquestras e atrações</li>
+            <li>Mão de obra para o dia do Levante</li>
+            <li>Licenças, taxas, exigências e espaço</li>
+            <li>Suporte de produção</li>
+            <li>Limpeza e pós-festa</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="divisao">
+          <h3>Para onde vai o lucro de cada camisa</h3>
+          <span class="rotulo-prop">Proposta para debate</span>
+          <div class="barra-div" role="img" aria-label="Divisão proposta do lucro: 50% para a espécie, 30% para o fundo comum, 20% para o fundo de ações em comum">
+            <div style="width:50%;background:var(--amarelo)">50%</div>
+            <div style="width:30%;background:var(--ciano)">30%</div>
+            <div style="width:20%;background:var(--rosa)">20%</div>
+          </div>
+          <div class="legenda-div">
+            <div><i style="background:var(--amarelo)"></i><span><b>50% para a espécie</b>, que decide como usar: fantasia, transporte, a próxima ação da comunidade.</span></div>
+            <div><i style="background:var(--ciano)"></i><span><b>30% para o fundo comum</b>, que paga o que é de todos os bichos.</span></div>
+            <div><i style="background:var(--rosa)"></i><span><b>20% para o fundo de ações em comum</b>, de todos os bichos e do seu Levante, durante ou após o carnaval.</span></div>
+          </div>
+          <p style="font-size:14px;margin:14px 0 0;color:#5a4d75"><b>Lucro = receita das camisas − custo de produção.</b> O custo de produção considera camisa, estampa e infraestrutura, e sai antes da divisão.</p>
+          <p class="aviso-arte" style="color:#5a4d75;border-color:#5a4d7566;margin-top:12px"><b style="color:var(--noite)">Arte meramente ilustrativa.</b> O design da camisa do ano também será decidido em assembleia das espécies.</p>
+        </div>
+        <div class="transparencia"><b>Transparência:</b> entradas e saídas abertas para todas as comunidades. Sim, vai ter prestação de contas. Uma só, sem prestação da prestação.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="secao assembleia" id="assembleia">
+  <div class="wrap">
+    <div class="olho">Assembleia dos Bichos</div>
+    <h2 class="h2">As angústias <em>ditas em voz alta</em></h2>
+    <p class="lead">Cada um reclamava no seu canto. Agora as reclamações ficam lado a lado, e todo mundo descobre que não estava sozinho.</p>
+    <div class="mural" id="mural"></div>
+  </div>
+</section>
+<div class="faixa"></div>
+<footer class="rodape">
+  <div class="wrap">
+    <div><b>T.C.M. Levante dos Bichos</b><br>Olinda, ano 316 do primeiro grito de república.</div>
+    <div>Uma articulação de comunidades de inovação, cultura e tecnologia.<br>Nenhum bicho é melhor que o outro.</div>
+  </div>
+</footer>
+<script src="/config.js"></script>
+<script src="/planilha.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+function limpa(s,max){ return String(s||"").replace(/\s+/g," ").trim().slice(0,max); }
+function tituloCaso(s){ return s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()); }
+function chave(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); }
+function hash(s){ let h=0; for (const ch of String(s)) h=(h*31+ch.codePointAt(0))>>>0; return h; }
+
+/* ---------- CONTAGEM ---------- */
+const alvo = new Date("2027-02-06T00:00:00-03:00").getTime();
+function contagem(){
+  const ms = Math.max(0, alvo - Date.now());
+  $("cd-d").textContent = Math.floor(ms/864e5);
+  $("cd-h").textContent = pad(Math.floor(ms%864e5/36e5));
+  $("cd-m").textContent = pad(Math.floor(ms%36e5/6e4));
+}
+contagem(); setInterval(contagem, 30000);
+
+/* ---------- CONFETE ---------- */
+const cv = $("confete"), cx = cv.getContext("2d");
+let pedacos = [], animando = false;
+function tamConfete(){ cv.width = innerWidth*devicePixelRatio; cv.height = innerHeight*devicePixelRatio; }
+tamConfete(); addEventListener("resize", tamConfete);
+function confete(n){
+  if (reduz) return;
+  const cores = ["#ff3d3d","#ffcf2e","#18d18a","#3d7dff","#ff5ba8","#ff8a1f"];
+  for (let i=0;i<n;i++) pedacos.push({x:Math.random()*innerWidth, y:-20-Math.random()*innerHeight*.4, vx:(Math.random()-.5)*3, vy:2+Math.random()*4, r:Math.random()*Math.PI, vr:(Math.random()-.5)*.3, w:6+Math.random()*8, h:4+Math.random()*6, c:cores[i%cores.length]});
+  if (!animando){ animando = true; requestAnimationFrame(passoConfete); }
+}
+function passoConfete(){
+  const d = devicePixelRatio; cx.clearRect(0,0,cv.width,cv.height);
+  pedacos.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.03; p.r+=p.vr; cx.save(); cx.translate(p.x*d,p.y*d); cx.rotate(p.r); cx.fillStyle=p.c; cx.fillRect(-p.w*d/2,-p.h*d/2,p.w*d,p.h*d); cx.restore(); });
+  pedacos = pedacos.filter(p=>p.y < innerHeight+30);
+  if (pedacos.length) requestAnimationFrame(passoConfete); else { animando=false; cx.clearRect(0,0,cv.width,cv.height); }
+}
+
+/* ---------- ESCRITÓRIO ---------- */
+const DEMANDAS = [
+  ["Pesquisa de satisfação","Responda a pesquisa sobre a pesquisa de satisfação."],
+  ["Cartório","Faltou reconhecer firma da declaração de firma reconhecida."],
+  ["Plataforma do edital","Sistema fora do ar. O prazo continua mantido."],
+  ["Diretoria","Preciso do relatório até ontem. Obrigado pela compreensão."],
+  ["Calendário","Convite: Workshop de Produtividade (duração: 6 horas)."],
+  ["TI","Sua senha expirou. A nova não pode lembrar nenhuma das últimas 24."],
+  ["Comitê","Reunião para criar o comitê que vai criar o comitê."],
+  ["Financeiro","Nota recusada: o CNAE não descreve o que você faz."],
+  ["Convite especial","Palestre de graça no nosso evento. Pagamos em visibilidade."],
+  ["WhatsApp","312 mensagens novas em “Ecossistema Integrado 2.0”."],
+  ["Parceiro","Pode mandar a apresentação de novo? Em PDF, Word e PPT."],
+  ["Coordenação","O modelo do relatório mudou. Refazer os anteriores."],
+  ["Investidor","Amei a ideia! Volta quando tiver tração."],
+  ["Ofício nº 0347","Recebido. Previsão de resposta: segundo semestre de 2029."],
+  ["Mentoria","Sua sessão sobre burnout foi remarcada para sábado, 7h."],
+  ["Gov.br","Para enviar este anexo, seu selo precisa ser ouro."],
+  ["Recursos Humanos","Lembrete: preencher a planilha de horas da planilha de horas."],
+  ["Lançamento","Nova plataforma de inovação! Crie login, senha e PIN."],
+  ["Banca","Favor reduzir o projeto de 40 para 2 páginas, mantendo tudo."],
+  ["Newsletter","As 47 tendências que vão mudar tudo (de novo) em 2027."]
+];
+let naoLidas = 247, iDem = 0, relogio = 8*60+57, timerCaixa = null;
+const caixa = $("caixa");
+function horaTxt(){ relogio += 1 + Math.floor(Math.random()*4); return pad(Math.floor(relogio/60)%24)+":"+pad(relogio%60); }
+function itemDemanda(dem, nova){
+  const li = document.createElement("li"); if (nova) li.className = "nova";
+  const bo = document.createElement("span"); bo.className = "bolinha";
+  const tx = document.createElement("div");
+  const de = document.createElement("span"); de.className = "de"; de.textContent = dem[0];
+  tx.append(de, document.createTextNode(" · "+dem[1]));
+  const h = document.createElement("span"); h.className = "hora"; h.textContent = horaTxt();
+  li.append(bo, tx, h); return li;
+}
+function chegaDemanda(){
+  caixa.prepend(itemDemanda(DEMANDAS[iDem % DEMANDAS.length], true)); iDem++;
+  while (caixa.children.length > 7) caixa.lastElementChild.remove();
+  [...caixa.children].slice(2).forEach(li=>li.classList.remove("nova"));
+  naoLidas += 1 + Math.floor(Math.random()*3);
+  const c = $("nao-lidas"); c.textContent = naoLidas; c.classList.remove("pulo"); void c.offsetWidth; c.classList.add("pulo");
+}
+for (let k=0;k<5;k++) caixa.prepend(itemDemanda(DEMANDAS[k], false));
+iDem = 5;
+if (!reduz) timerCaixa = setInterval(chegaDemanda, 2300);
+$("btn-chega").addEventListener("click", ()=>{
+  const e = $("escritorio"); clearInterval(timerCaixa); e.classList.add("caiu"); confete(180);
+  setTimeout(()=>{ e.style.display="none"; document.querySelector(".hero").classList.add("levantado"); }, reduz ? 0 : 1000);
+});
+
+/* ---------- ARTE DOS BICHOS (SVG) ---------- */
+function desenhoBicho(nome, tinta, fundo){
+  const k = chave(nome);
+  if (k.includes("tubarao")) return `
+    <path d="M22 58 L6 40 L12 58 L6 76 Z" fill="${tinta}"/>
+    <path d="M18 57 Q40 40 70 44 Q86 46 95 56 Q86 66 70 68 Q42 72 18 60 Z" fill="${tinta}"/>
+    <path d="M48 45 L58 22 L66 45 Z" fill="${tinta}"/>
+    <path d="M58 66 L52 82 L70 67 Z" fill="${tinta}"/>
+    <circle cx="82" cy="53" r="2.6" fill="${fundo}"/>
+    <path d="M68 50 l-3 10 M63 50 l-3 10 M58 50 l-3 10" stroke="${fundo}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M84 61 q5 2 10 -3" stroke="${fundo}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if (k.includes("caranguejo") || k.includes("guaiamum") || k.includes("siri") || k.includes("aratu")) {
+    const lado = `
+      <path d="M30 56 Q20 50 18 38" stroke="${tinta}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M8 34 Q8 16 24 20 L17 29 L26 32 Q20 44 8 34 Z" fill="${tinta}"/>
+      <path d="M28 62 L12 68 M30 67 L15 78 M34 71 L24 85" stroke="${tinta}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M44 46 L41 32" stroke="${tinta}" stroke-width="3" stroke-linecap="round"/><circle cx="40.5" cy="29" r="4" fill="${tinta}"/>`;
+    return `<g>${lado}</g><g transform="translate(100,0) scale(-1,1)">${lado}</g>
+      <ellipse cx="50" cy="60" rx="25" ry="16" fill="${tinta}"/>
+      <path d="M41 63 q9 7 18 0" stroke="${fundo}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="40.5" cy="29" r="1.5" fill="${fundo}"/><circle cx="59.5" cy="29" r="1.5" fill="${fundo}"/>`;
+  }
+  if (k.includes("polvo") || k.includes("lula")) {
+    const t = ["M32 52 Q18 64 12 56","M37 55 Q26 76 16 78","M42 57 Q38 82 28 88","M47 58 Q48 84 42 94","M53 58 Q52 84 58 94","M58 57 Q62 82 72 88","M63 55 Q74 76 84 78","M68 52 Q82 64 88 56"];
+    return t.map(d=>`<path d="${d}" stroke="${tinta}" stroke-width="6" fill="none" stroke-linecap="round"/>`).join("") + `
+      <path d="M28 55 Q26 14 50 12 Q74 14 72 55 Q50 62 28 55 Z" fill="${tinta}"/>
+      <circle cx="41" cy="38" r="5.5" fill="${fundo}"/><circle cx="59" cy="38" r="5.5" fill="${fundo}"/>
+      <circle cx="42" cy="39" r="2.5" fill="${tinta}"/><circle cx="60" cy="39" r="2.5" fill="${tinta}"/>
+      <path d="M44 49 q6 4 12 0" stroke="${fundo}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  }
+  const n = nome.length;
+  const fs = n > 10 ? 10 : n > 6 ? 13 : 16;
+  return `<circle cx="50" cy="50" r="40" fill="none" stroke="${tinta}" stroke-width="4"/>
+    <circle cx="50" cy="50" r="33" fill="none" stroke="${tinta}" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <path d="M50 18 l3 7 7 .5 -5.5 4.5 2 7 -6.5 -4 -6.5 4 2 -7 -5.5 -4.5 7 -.5 z" fill="${tinta}"/>
+    <text x="50" y="62" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="${fs}" fill="${tinta}">${esc(nome.toUpperCase().slice(0,14))}</text>`;
+}
+function luz(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex||""); if (!m) return 1;
+  const v = parseInt(m[1],16), c = [v>>16&255, v>>8&255, v&255].map(x=>{ x/=255; return x<=.03928 ? x/12.92 : Math.pow((x+.055)/1.055,2.4); });
+  return .2126*c[0]+.7152*c[1]+.0722*c[2];
+}
+function tintas(cor){ return luz(cor) > .35 ? {tinta:"#1f2f7a", acento:"#d6332b"} : {tinta:"#fbf6ee", acento:"#ffcf2e"}; }
+const CAMISA = "M128 22 Q200 58 272 22 L362 58 L398 150 L338 172 L328 134 L330 424 Q200 438 70 424 L72 134 L62 172 L2 150 L38 58 Z";
+function svgCamisa(cor, interno, costas){
+  const gola = costas ? "M150 26 Q200 44 250 26" : "M150 26 Q200 76 250 26";
+  return `<svg viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs><linearGradient id="dobra${costas?1:0}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>
+    <path class="tecido" d="${CAMISA}" fill="${cor}"/>
+    ${interno}
+    <path d="${CAMISA}" fill="url(#dobra${costas?1:0})" pointer-events="none"/>
+    <path d="${gola}" stroke="#00000033" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M72 134 L62 172 M328 134 L338 172" stroke="#00000022" stroke-width="2"/>
+  </svg>`;
+}
+function estrela(x,y,r,cor){ const p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.45:r; p.push((x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr).toFixed(1)); } return `<polygon points="${p.join(" ")}" fill="${cor}"/>`; }
+function arteCostas(especies, cor){
+  const {tinta, acento} = tintas(cor);
+  const lista = especies.length ? especies : [{nome:"Bicho"}];
+  const n = lista.length, col = n <= 2 ? n : n <= 4 ? 2 : 3, lin = Math.ceil(n/col);
+  const W = 210, top = 104, alt = 150, cel = Math.min(W/col, alt/lin), tam = cel*.78;
+  let bichos = "";
+  lista.forEach((e,i)=>{
+    const r = Math.floor(i/col), c = i%col, nl = Math.min(col, n - r*col);
+    const x = (W - nl*cel)/2 + c*cel + (cel-tam)/2, y = top + (alt - lin*cel)/2 + r*cel;
+    bichos += `<svg x="${x}" y="${y}" width="${tam}" height="${tam}" viewBox="0 0 100 100">${desenhoBicho(e.nome, i%2 ? acento : tinta, cor)}</svg>`;
+    if (n <= 6) bichos += `<text x="${x+tam/2}" y="${y+tam+7}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.5" fill="${tinta}">${esc(e.nome.toUpperCase().slice(0,16))}</text>`;
+  });
+  const casas = `<path d="M0 312 L0 290 L14 280 L28 290 L28 312 Z M30 312 L30 284 L46 272 L62 284 L62 312 Z M150 312 L150 286 L164 276 L178 286 L178 312 Z M180 312 L180 292 L195 282 L210 292 L210 312 Z" fill="${tinta}"/>
+    <path d="M76 312 L76 262 L84 252 L92 262 L92 276 L118 276 L118 262 L126 252 L134 262 L134 312 Z" fill="${acento}"/>
+    <path d="M100 276 L105 266 L110 276 Z" fill="${acento}"/>`;
+  const fita = `<path d="M8 318 L202 318 L196 328 L202 338 L8 338 L14 328 Z" fill="none" stroke="${tinta}" stroke-width="2"/>
+    <text x="105" y="331.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" font-weight="600" fill="${tinta}">OLINDA · CARNAVAL 2027 · T.C.M.</text>`;
+  const est = [[16,20,6],[196,30,5],[22,92,4],[190,96,6],[8,190,4],[203,210,4],[180,62,3]].map(s=>estrela(s[0],s[1],s[2],acento)).join("");
+  const letras = `<text x="105" y="22" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="2" fill="${acento}">TROCA CARNAVALESCA MISTA</text>
+    <text x="105" y="62" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="38" fill="${tinta}">LEVANTE</text>
+    <text x="105" y="92" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="25" fill="${acento}">DOS BICHOS</text>`;
+  return `<svg x="95" y="74" width="210" height="342" viewBox="0 0 210 342">${est}${letras}${bichos}${casas}${fita}</svg>`;
+}
+function arteFrente(especie, tribo, cor){
+  const {tinta, acento} = tintas(cor);
+  return `<svg x="236" y="96" width="52" height="52" viewBox="0 0 100 100">${desenhoBicho(especie, tinta, cor)}</svg>
+    <text x="262" y="160" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="9" fill="${acento}">${esc(String(tribo||"").toUpperCase().slice(0,16))}</text>
+    <text x="262" y="170" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6" fill="${tinta}">LEVANTE DOS BICHOS</text>`;
+}
+function montaCamisa(el, cor, especie, tribo, especiesTodas){
+  if (!el) return;
+  let giro = el.querySelector(".camisa-giro");
+  if (!giro){
+    el.innerHTML = '<div class="camisa-giro"><div class="camisa-face frente"></div><div class="camisa-face costas"></div></div>';
+    giro = el.querySelector(".camisa-giro");
+    if (reduz) el.classList.add("parada");
+  }
+  el.setAttribute("role","img");
+  el.setAttribute("aria-label", "Camisa "+(tribo?"da comunidade "+tribo:"do Levante")+": frente com o bicho "+especie+", costas com a arte do Levante dos Bichos");
+  giro.querySelector(".frente").innerHTML = svgCamisa(cor, arteFrente(especie, tribo, cor), false);
+  giro.querySelector(".costas").innerHTML = svgCamisa(cor, arteCostas(especiesTodas, cor), true);
+}
+document.addEventListener("click", ev=>{
+  const b = ev.target.closest(".btn-virar"); if (!b) return;
+  const c = $(b.dataset.alvo); c.classList.add("parada"); c.classList.toggle("mostra-costas");
+});
+
+/* ---------- DADOS ---------- */
+let entries = [], mine = [], db = null, user = null, uid = null, podeEscrever = true, enviando = false, carregou = false;
+const TAMANHOS = {"ate-10":"Até 10 pessoas","11-50":"11 a 50 pessoas","51-200":"51 a 200 pessoas","201-1000":"201 a 1.000 pessoas","1000+":"Mais de 1.000 pessoas"};
+const VENDAS = {"ate-20":"Até 20 camisas","21-50":"21 a 50 camisas","51-100":"51 a 100 camisas","101-300":"101 a 300 camisas","300+":"Mais de 300 camisas"};
+const EIXOS = [
+  {k:"r", a:"Calmo", b:"Agitado"},
+  {k:"s", a:"Na sua", b:"Em bando"},
+  {k:"e", a:"No instinto", b:"Na estratégia"},
+  {k:"a", a:"Terra firme", b:"Água"}
+];
+function tribos(){ return entries.filter(e=>e.tipo==="comunidade").sort((a,b)=>a.em-b.em); }
+function especies(){
+  const m = new Map();
+  tribos().forEach(t=>{
+    const k = chave(t.bicho); if (!k) return;
+    if (!m.has(k)) m.set(k, {k, nome:t.bicho, tribos:[], soma:{r:0,s:0,e:0,a:0}});
+    const sp = m.get(k); sp.tribos.push(t); EIXOS.forEach(x=>sp.soma[x.k] += (t.tracos?.[x.k]||0));
+  });
+  const arr = [...m.values()];
+  arr.forEach((sp,i)=>{ sp.g = i+1; sp.tracos = {}; EIXOS.forEach(x=>sp.tracos[x.k] = sp.soma[x.k]/sp.tribos.length); });
+  return arr;
+}
+function pessoasDa(tribo){ return entries.filter(e=>e.tipo==="pessoa" && chave(e.comunidade)===chave(tribo.nome)).length; }
+function normaliza(e){
+  if (!e || typeof e!=="object" || typeof e.nome!=="string") return null;
+  const tr = {}; EIXOS.forEach(x=>{ const v = Number(e.tracos?.[x.k]); tr[x.k] = isFinite(v) ? Math.max(-2,Math.min(2,v)) : 0; });
+  return { tipo: e.tipo==="comunidade" ? "comunidade" : "pessoa", nome: limpa(e.nome,60), bicho: limpa(e.bicho,30),
+    comunidade: limpa(e.comunidade,60), cor: /^#[0-9a-f]{6}$/i.test(e.cor||"") ? e.cor : "#fbf6ee",
+    tamanho: TAMANHOS[e.tamanho] ? e.tamanho : "", venda: VENDAS[e.venda] ? e.venda : "", vendaTxt: limpa(e.vendaTxt,140), descricao: limpa(e.descricao,400), historia: limpa(e.historia,240),
+    angustia: limpa(e.angustia,140), link: limpa(e.link,80), tracos: tr, em: Number(e.em)||0 };
+}
+
+/* ---------- BICHÁRIO (slides) ---------- */
+const AVISO_ARTE = "<b>Arte meramente ilustrativa.</b> Este não é o desenho final: o processo de design da camisa do ano será decidido em assembleia das espécies.";
+const ORD_TAM = Object.keys(TAMANHOS), ORD_VENDA = Object.keys(VENDAS);
+function pontuacoes(){
+  const lista = tribos(), n = lista.length;
+  const dist = (a,b)=>Math.sqrt(EIXOS.reduce((s,x)=>s+Math.pow((a.tracos?.[x.k]||0)-(b.tracos?.[x.k]||0),2),0));
+  const raw = lista.map(t=> n>1 ? lista.filter(o=>o!==t).reduce((s,o)=>s+dist(t,o),0)/(n-1) : 0);
+  const mx = Math.max(0,...raw);
+  const r = lista.map((t,i)=>{
+    const tam = (ORD_TAM.indexOf(t.tamanho)+1)/ORD_TAM.length;
+    const venda = (ORD_VENDA.indexOf(t.venda)+1)/ORD_VENDA.length;
+    const unico = lista.filter(o=>chave(o.bicho)===chave(t.bicho)).length===1;
+    const div = n>1 ? .7*(mx?raw[i]/mx:0) + .3*(unico?1:0) : 1;
+    const pt = {tam:tam*50, venda:venda*30, div:div*20};
+    return {t, tam, venda, div, pt, score: Math.round(pt.tam+pt.venda+pt.div)};
+  });
+  return r.sort((a,b)=>b.score-a.score || a.t.em-b.t.em);
+}
+const bSlides = $("bich-slides"), bAbas = $("bich-abas"), bOutros = $("bich-outros"), bPontos = $("bich-pontos"), bSec = $("bichario");
+let bLista = [], bIdx = 0;
+function elx(tag, cls, txt){ const e = document.createElement(tag); if (cls) e.className = cls; if (txt!=null) e.textContent = txt; return e; }
+function linhaPonto(rot, val, pts, max, cor, extra){
+  const l = elx("div","pt-linha"); const r = elx("span",null,rot); const tr = elx("div","trilho"); const i = elx("i"); i.style.width = Math.round(val*100)+"%"; i.style.background = cor; tr.append(i);
+  const o = elx("output",null,"+"+Math.round(pts)); l.append(r,tr,o); if (extra) l.title = extra; return l;
+}
+function criaSlide(item, pos, sps){
+  const art = elx("article","slide"); art.dataset.i = pos;
+  const ni = elx("div","slide-in"); const txt = elx("div","slide-txt"); const cam = elx("div");
+  const cena = elx("div","camisa-cena");
+  if (!item){
+    art.style.setProperty("--c","#fbf6ee");
+    txt.append(elx("div","slide-idx","Geral · o Levante inteiro"));
+    const e = elx("div","slide-esp","Todos os bichos"); e.style.setProperty("--ac","var(--giz)"); txt.append(e);
+    txt.append(elx("div","slide-com","Camisa neutra do Levante"));
+    const n = bLista.length;
+    txt.append(elx("p","slide-desc", n ? "A marca comum, sem dono e sem bicho de ninguém. Cada comunidade veste a mesma arte nas costas e leva o seu bicho no peito. Hoje são "+n+(n===1?" comunidade":" comunidades")+" inscritas, e todas aparecem nos próximos slides." : "A marca comum, sem dono e sem bicho de ninguém. Ainda não há comunidades inscritas. A sua pode ser a primeira."));
+    const ac = elx("div","slide-acoes"); const b = elx("button","btn btn-amarelo","Inscrever minha espécie"); b.type="button";
+    b.addEventListener("click",()=>{ $("inscricao").scrollIntoView({behavior: reduz?"auto":"smooth"}); }); ac.append(b);
+    if (n){ const b2 = elx("button","btn btn-contorno","Ver o destaque"); b2.type="button"; b2.addEventListener("click",()=>irPara(1)); ac.append(b2); }
+    txt.append(ac);
+    montaCamisa(cena, "#fbf6ee", "Bicho", "", sps);
+  } else {
+    const t = item.t; art.style.setProperty("--c", t.cor);
+    txt.append(elx("div","slide-idx", (pos===1?"Destaque":pos+"ª opção")+" · "+pad(pos)+" de "+pad(bLista.length)));
+    const e = elx("div","slide-esp",t.bicho); e.style.setProperty("--ac", luz(t.cor) < .04 ? "var(--amarelo)" : "color-mix(in srgb,"+t.cor+" 55%,#fff)"); txt.append(e);
+    txt.append(elx("div","slide-com",t.nome));
+    const meta = elx("div","slide-meta");
+    const m1 = elx("span"); const am = elx("i","amostra"); am.style.background = t.cor; m1.append(am, document.createTextNode("Camisa "+t.cor.toUpperCase()));
+    const np = pessoasDa(t);
+    meta.append(m1, elx("span",null,TAMANHOS[t.tamanho]||"Tamanho a informar"), elx("span",null,np+(np===1?" bicho inscrito pelo site":" bichos inscritos pelo site")));
+    txt.append(meta);
+    txt.append(elx("p","slide-desc", t.descricao || "A comunidade ainda vai contar a sua história por aqui."));
+    if (t.historia) txt.append(elx("p","slide-hist","Por que "+t.bicho+": "+t.historia));
+    const ac = elx("div","slide-acoes"); const b = elx("button","btn btn-amarelo","Entrar nessa comunidade"); b.type="button"; b.addEventListener("click",()=>entrarNaTribo(t.nome)); ac.append(b);
+    if (t.link) ac.append(Object.assign(elx("span",null,t.link),{style:"color:var(--giz-2);font-size:15px"}));
+    txt.append(ac);
+    montaCamisa(cena, t.cor, t.bicho, t.nome, sps);
+  }
+  const lado = elx("div","lado-camisa"); lado.append(elx("span",null,item ? "Frente: o bicho da comunidade · Costas: o Levante inteiro" : "Frente: neutra · Costas: o Levante inteiro"));
+  const av = elx("p","aviso-arte"); av.innerHTML = AVISO_ARTE;
+  cam.append(cena, lado, av); ni.append(txt, cam); art.append(ni);
+  return art;
+}
+function rotuloAba(i){ return i===0 ? ["O Levante",""] : i===1 ? ["Destaque",""] : i===2 ? ["2ª opção",""] : ["3ª opção",""]; }
+function renderBichario(){
+  bLista = pontuacoes();
+  const sps = especies(), total = 1 + bLista.length;
+  bSlides.innerHTML = ""; bAbas.innerHTML = ""; bOutros.innerHTML = ""; bOutros.hidden = true; bPontos.innerHTML = "";
+  bSlides.append(criaSlide(null, 0, sps));
+  bLista.forEach((it,i)=>bSlides.append(criaSlide(it, i+1, sps)));
+  for (let i=0;i<4;i++){
+    const [r] = rotuloAba(i); const b = elx("button",null,r); b.type="button"; b.setAttribute("role","tab"); b.dataset.i = i;
+    if (i>0){ const it = bLista[i-1]; if (it) b.append(elx("small",null,it.t.bicho)); else b.disabled = true; }
+    b.addEventListener("click",()=>irPara(i)); bAbas.append(b);
+  }
+  const ob = elx("button",null,"Outros ▾"); ob.type="button"; ob.id="bich-btn-outros"; ob.setAttribute("aria-haspopup","true"); ob.setAttribute("aria-expanded","false");
+  if (bLista.length < 4) ob.disabled = true;
+  ob.addEventListener("click",()=>{ bOutros.hidden = !bOutros.hidden; ob.setAttribute("aria-expanded", String(!bOutros.hidden)); });
+  bAbas.append(ob);
+  bLista.forEach((it,i)=>{ if (i+1 < 4) return;
+    const b = elx("button"); b.type="button"; const c = elx("i"); c.style.background = it.t.cor;
+    b.append(c, document.createTextNode(it.t.bicho+" · "+it.t.nome));
+    b.addEventListener("click",()=>{ bOutros.hidden = true; ob.setAttribute("aria-expanded","false"); irPara(i+1); }); bOutros.append(b);
+  });
+  for (let i=0;i<total;i++){ const d = elx("button"); d.type="button"; d.setAttribute("aria-label", i===0?"Geral":bLista[i-1].t.nome); d.addEventListener("click",()=>irPara(i)); bPontos.append(d); }
+  bIdx = Math.min(bIdx, total-1);
+  bSlides.scrollLeft = bIdx * bSlides.clientWidth;
+  marcaBich();
+}
+function irPara(i){
+  const total = 1 + bLista.length; i = Math.max(0, Math.min(total-1, i));
+  bSlides.scrollTo({left: i*bSlides.clientWidth, behavior: reduz?"auto":"smooth"});
+  bIdx = i; marcaBich();
+}
+function marcaBich(){
+  const total = 1 + bLista.length;
+  [...bSlides.children].forEach((s,j)=>s.classList.toggle("ativo", j===bIdx));
+  [...bAbas.querySelectorAll("button[role=tab]")].forEach(b=>b.setAttribute("aria-selected", String(Number(b.dataset.i)===bIdx)));
+  const ob = $("bich-btn-outros"); if (ob) ob.setAttribute("aria-selected", String(bIdx>=4));
+  [...bPontos.children].forEach((b,j)=>b.setAttribute("aria-current", String(j===bIdx)));
+  $("bich-ant").disabled = bIdx<=0; $("bich-prox").disabled = bIdx>=total-1;
+}
+let bTimer = 0;
+bSlides.addEventListener("scroll", ()=>{
+  clearTimeout(bTimer);
+  bTimer = setTimeout(()=>{ const i = Math.round(bSlides.scrollLeft / Math.max(1,bSlides.clientWidth)); if (i !== bIdx){ bIdx = i; marcaBich(); } }, 70);
+}, {passive:true});
+$("bich-ant").addEventListener("click",()=>irPara(bIdx-1));
+$("bich-prox").addEventListener("click",()=>irPara(bIdx+1));
+bSlides.addEventListener("keydown", ev=>{ if (ev.key==="ArrowRight"){ ev.preventDefault(); irPara(bIdx+1); } else if (ev.key==="ArrowLeft"){ ev.preventDefault(); irPara(bIdx-1); } });
+document.addEventListener("keydown", ev=>{ if (ev.key==="Escape" && !bOutros.hidden){ bOutros.hidden = true; $("bich-btn-outros")?.setAttribute("aria-expanded","false"); } });
+document.addEventListener("click", ev=>{ if (!bOutros.hidden && !ev.target.closest(".abas-wrap")){ bOutros.hidden = true; $("bich-btn-outros")?.setAttribute("aria-expanded","false"); } });
+addEventListener("resize", ()=>{ bSlides.scrollLeft = bIdx * bSlides.clientWidth; });
+
+/* ---------- JOGO DO BICHO (vida) ---------- */
+const PERGUNTAS = [
+  {q:"O domingo perfeito é:", o:[
+    ["Rede, sombra e silêncio", {r:-2,s:-1}],
+    ["Praia lotada com a turma toda", {r:1,s:2,a:2}],
+    ["Almoço de família que vira janta", {r:-1,s:2,a:-1}],
+    ["Sair sem rumo e ver no que dá", {r:2,e:-2}]]},
+  {q:"Numa festa, você:", o:[
+    ["Sai amigo de todo mundo", {s:2,r:1}],
+    ["Fica no canto com dois amigos", {s:-2,r:-1}],
+    ["Já sabe onde fica cada saída", {e:2}],
+    ["É o primeiro a dançar e o último a sair", {r:2,e:-1}]]},
+  {q:"Quando aparece um problema, você:", o:[
+    ["Pensa em oito saídas ao mesmo tempo", {e:2}],
+    ["Vai de frente, sem rodeio", {e:-2,r:1}],
+    ["Dá a volta e chega pelo lado", {e:1,r:-1,s:1}],
+    ["Chama a turma", {s:2}]]},
+  {q:"Onde você recarrega as energias:", o:[
+    ["No mar, de preferência longe da areia", {a:2,s:-1}],
+    ["Na rua, no meio do movimento", {a:-2,r:2}],
+    ["Em casa, do seu jeito", {a:-2,s:-2,r:-1}],
+    ["Na beira, entre a terra e a água", {a:1,s:1}]]},
+  {q:"Quando alguém mexe com você:", o:[
+    ["Fecho a carapaça e espero passar", {r:-1,e:1}],
+    ["Mudo de cor e sumo", {e:2,s:-1}],
+    ["Mostro os dentes", {e:-2,r:2}],
+    ["Dou risada e sigo", {s:1,r:1}]]},
+  {q:"O seu som no carnaval é:", o:[
+    ["Frevo rasgado, sem parar", {r:2}],
+    ["Maracatu, na cadência", {r:-1,e:1}],
+    ["Ciranda, de mão dada", {s:2,r:-1}],
+    ["O silêncio da Quarta-feira de Cinzas", {r:-2,s:-2}]]}
+];
+let passo = 0, respostas = [];
+function renderCartela(){
+  const c = $("cartela"); c.innerHTML = "";
+  const P = PERGUNTAS[passo];
+  const topo = document.createElement("div"); topo.className="passo"; topo.innerHTML="<span></span><span>Cartela do Levante</span>";
+  topo.firstChild.textContent = "Pergunta "+(passo+1)+" de "+PERGUNTAS.length;
+  const prog = document.createElement("div"); prog.className="progresso"; prog.innerHTML="<i></i>"; prog.firstChild.style.width=(passo/PERGUNTAS.length*100)+"%";
+  const h = document.createElement("h3"); h.textContent = P.q;
+  const op = document.createElement("div"); op.className="opcoes";
+  P.o.forEach((o,i)=>{
+    const b = document.createElement("button"); b.type="button"; b.id="op-"+passo+"-"+i;
+    const l = document.createElement("span"); l.className="letra"; l.textContent="ABCD"[i];
+    const t = document.createElement("span"); t.textContent = o[0];
+    b.append(l,t); b.addEventListener("click", ()=>responder(i)); op.append(b);
+  });
+  c.append(topo,prog,h,op);
+  if (passo>0){ const v=document.createElement("button"); v.type="button"; v.className="voltar"; v.textContent="Voltar uma pergunta"; v.addEventListener("click",()=>{passo--; respostas.pop(); renderCartela();}); c.append(v); }
+}
+function responder(i){
+  respostas[passo] = i;
+  if (passo < PERGUNTAS.length-1){ passo++; renderCartela(); $("op-"+passo+"-0")?.focus({preventScroll:true}); return; }
+  calcular();
+}
+function calcular(){
+  const sps = especies();
+  const c = $("cartela"); c.innerHTML = "";
+  const t = document.createElement("div"); t.className="passo"; t.innerHTML="<span>Cartela completa</span><span>6 de 6</span>";
+  const prog = document.createElement("div"); prog.className="progresso"; prog.innerHTML="<i style='width:100%'></i>";
+  const h = document.createElement("h3"); const p = document.createElement("p"); p.style.marginTop="12px";
+  const op = document.createElement("div"); op.className="opcoes";
+  const de = document.createElement("button"); de.type="button"; de.innerHTML="<span class='letra'>↺</span><span>Jogar de novo</span>";
+  de.addEventListener("click", ()=>{ passo=0; respostas=[]; renderCartela(); });
+  if (!sps.length){
+    h.textContent = "Os bichos ainda não chegaram";
+    p.textContent = carregou ? "Nenhuma comunidade se inscreveu ainda, então não há bicho para sortear. Que tal fundar a primeira?" : "As comunidades do Levante ainda não carregaram nesta visualização. Tente de novo em alguns segundos.";
+    op.append(de); c.append(t,prog,h,p,op); return;
+  }
+  const v = {r:0,s:0,e:0,a:0};
+  respostas.forEach((r,qi)=>{ const pesos = PERGUNTAS[qi].o[r][1]; for (const k in pesos) v[k]+=pesos[k]; });
+  EIXOS.forEach(x=>v[x.k] = Math.max(-2, Math.min(2, v[x.k]/3)));
+  const dist = sp => EIXOS.reduce((acc,x)=>acc + Math.pow((sp.tracos[x.k]||0) - v[x.k], 2), 0);
+  const ordem = sps.slice().sort((a,b)=>dist(a)-dist(b) || a.g-b.g);
+  const res = ordem[0];
+  h.textContent = "Deu "+res.nome+" na cabeça!";
+  p.textContent = "A sua pule saiu. Agora é escolher a comunidade e levar esse bicho para o Levante.";
+  op.append(de); c.append(t,prog,h,p,op);
+  renderPule(res, ordem[1], v);
+  confete(120);
+}
+function renderPule(sp, segundo, v){
+  const pl = $("pule"); pl.classList.remove("vazia"); pl.innerHTML = "";
+  const cor0 = sp.tribos[0].cor, {tinta} = tintas("#fffdf5");
+  pl.style.setProperty("--c", luz(cor0) > .6 ? "#d6332b" : cor0);
+  const cab = document.createElement("div"); cab.className="cab"; cab.innerHTML="<span></span><span>Extração: Zé Pereira 2027</span>";
+  cab.firstChild.textContent = "Pule nº "+(1000+Math.floor(Math.random()*8999));
+  const g = document.createElement("div"); g.className="grupo"; g.style.gridTemplateColumns="auto 1fr auto";
+  g.innerHTML = "<div class='gnum'></div><div><div class='gnome'></div><div class='gtit'></div></div>";
+  g.querySelector(".gnum").textContent = pad(sp.g);
+  g.querySelector(".gnome").textContent = sp.nome;
+  const traco = EIXOS.map(x=> (v[x.k] >= 0 ? x.b : x.a).toLowerCase()).slice(0,3).join(", ");
+  g.querySelector(".gtit").textContent = "Grupo "+pad(sp.g)+" · você é "+traco;
+  const arte = document.createElementNS("http://www.w3.org/2000/svg","svg"); arte.setAttribute("viewBox","0 0 100 100"); arte.setAttribute("class","pule-arte");
+  arte.innerHTML = desenhoBicho(sp.nome, "#1f2f7a", "#fffdf5"); g.append(arte);
+  const dz = document.createElement("div"); dz.className="dezenas";
+  [1,2,3,4].forEach(k=>{ const s=document.createElement("span"); s.textContent = pad(((sp.g-1)*4+k)%100); dz.append(s); });
+  const d = document.createElement("p"); d.className="desc";
+  d.textContent = sp.tribos.length===1 ? "Esse bicho tem uma comunidade no Levante. Entre nela:" : "Esse bicho tem "+sp.tribos.length+" comunidades no Levante. Escolha a sua:";
+  const lt = document.createElement("div"); lt.className="res-tribos";
+  sp.tribos.forEach(t=>{ const b=document.createElement("button"); b.type="button"; const i=document.createElement("i"); i.style.background=t.cor;
+    b.append(i, document.createTextNode("Entrar na comunidade "+t.nome)); b.addEventListener("click",()=>entrarNaTribo(t.nome)); lt.append(b); });
+  pl.append(cab,g,dz,d,lt);
+  if (segundo){ const af=document.createElement("p"); af.className="afin"; af.textContent="Segundo prêmio: "+segundo.nome+". Você também tem um pé nessa espécie."; pl.append(af); }
+  const ac = document.createElement("div"); ac.className="acoes";
+  const cp = document.createElement("button"); cp.type="button"; cp.className="btn btn-contorno"; cp.style.color="var(--noite)"; cp.style.boxShadow="inset 0 0 0 2px var(--noite)"; cp.textContent="Copiar resultado";
+  cp.addEventListener("click", async ()=>{
+    try { await navigator.clipboard.writeText("Fiz o Jogo do Bicho do Levante dos Bichos e deu "+sp.nome+", grupo "+pad(sp.g)+". Qual é o seu bicho? Carnaval de Olinda 2027."); cp.textContent="Copiado!"; }
+    catch(e){ cp.textContent="Não deu para copiar"; }
+    setTimeout(()=>cp.textContent="Copiar resultado", 2200);
+  });
+  ac.append(cp); pl.append(ac);
+}
+function entrarNaTribo(nome){
+  $("tipo-pessoa").checked = true; trocaTipo();
+  const s = $("f-tribo"); const o = [...s.options].find(o=>chave(o.value)===chave(nome)); if (o) s.value = o.value;
+  atualizaPrevia();
+  $("inscricao").scrollIntoView({behavior: reduz?"auto":"smooth"});
+  setTimeout(()=>$("f-nome").focus({preventScroll:true}), reduz?0:600);
+}
+
+/* ---------- FORMULÁRIO ---------- */
+const PALETA = ["#fbf6ee","#1f2f7a","#d6332b","#ffcf2e","#18a36b","#ff5ba8","#140f22","#ff8a1f"];
+let corEscolhida = "#fbf6ee";
+(function montaCores(){
+  const box = $("cores");
+  PALETA.forEach((c,i)=>{
+    const l = document.createElement("label"); l.style.background = c; l.title = c;
+    const r = document.createElement("input"); r.type="radio"; r.name="cor"; r.value=c; r.id="cor-"+i; if (i===0) r.checked = true;
+    r.setAttribute("aria-label","Cor "+c);
+    r.addEventListener("change", ()=>{ corEscolhida = c; atualizaPrevia(); });
+    l.append(r); box.append(l);
+  });
+  const cu = document.createElement("span"); cu.className="custom";
+  const ci = document.createElement("input"); ci.type="color"; ci.id="cor-livre"; ci.value="#7b3fe4"; ci.setAttribute("aria-label","Outra cor");
+  ci.addEventListener("input", ()=>{ corEscolhida = ci.value; document.querySelectorAll("input[name=cor]").forEach(r=>r.checked=false); atualizaPrevia(); });
+  cu.append(ci, document.createTextNode("Outra cor")); box.append(cu);
+})();
+(function montaTracos(){
+  const box = $("tracos");
+  EIXOS.forEach(x=>{
+    const d = document.createElement("div"); d.className="traco";
+    const a = document.createElement("span"); a.textContent = x.a;
+    const i = document.createElement("input"); i.type="range"; i.min="-2"; i.max="2"; i.step="1"; i.value="0"; i.id="t-"+x.k;
+    i.setAttribute("aria-label", x.a+" ou "+x.b);
+    const b = document.createElement("span"); b.textContent = x.b;
+    d.append(a,i,b); box.append(d);
+  });
+})();
+function tipoAtual(){ return document.querySelector("input[name=tipo]:checked").value; }
+function trocaTipo(){
+  const com = tipoAtual()==="comunidade";
+  $("g-com").hidden = !com; $("g-pessoa").hidden = com;
+  $("rot-nome").textContent = com ? "Nome da comunidade" : "Seu nome";
+  $("btn-enviar").textContent = com ? "Fundar a espécie" : "Entrar na comunidade";
+  $("previa-tit").textContent = com ? "Prévia da camisa da comunidade" : "A camisa da sua comunidade";
+  atualizaPrevia();
+}
+document.querySelectorAll("input[name=tipo]").forEach(r=>r.addEventListener("change", trocaTipo));
+function opcoesForm(){
+  const sps = especies(), trs = tribos();
+  const se = $("f-especie"), atualE = se.value;
+  se.innerHTML = "";
+  const on = document.createElement("option"); on.value="__novo"; on.textContent="Um bicho novo"; se.append(on);
+  if (sps.length){
+    const og = document.createElement("optgroup"); og.label = "Espécies que já têm comunidade";
+    sps.forEach(sp=>{ const o=document.createElement("option"); o.value=sp.k; o.textContent=sp.nome+" ("+sp.tribos.map(t=>t.nome).join(", ")+")"; og.append(o); });
+    se.append(og);
+  }
+  if ([...se.options].some(o=>o.value===atualE)) se.value = atualE;
+  $("campo-outro").hidden = se.value !== "__novo";
+  const st = $("f-tribo"), atualT = st.value;
+  st.innerHTML = "";
+  if (!trs.length){ const o=document.createElement("option"); o.value=""; o.textContent = carregou ? "Nenhuma comunidade ainda: funde a primeira" : "Carregando as comunidades…"; st.append(o); }
+  else {
+    const o0=document.createElement("option"); o0.value=""; o0.textContent="Escolha a comunidade"; st.append(o0);
+    trs.forEach(t=>{ const o=document.createElement("option"); o.value=t.nome; o.textContent=t.bicho+" · "+t.nome; st.append(o); });
+  }
+  if ([...st.options].some(o=>o.value===atualT)) st.value = atualT;
+}
+$("f-especie").addEventListener("change", ()=>{ $("campo-outro").hidden = $("f-especie").value!=="__novo"; atualizaPrevia(); });
+$("f-outro").addEventListener("input", atualizaPrevia);
+$("f-nome").addEventListener("input", atualizaPrevia);
+$("f-tribo").addEventListener("change", atualizaPrevia);
+[["f-historia","c-historia",240],["f-angustia","c-angustia",140],["f-descricao","c-descricao",400]].forEach(([f,c,max])=>{
+  const el = $(f); el.addEventListener("input", ()=>$(c).textContent = el.value.length+" / "+max);
+});
+function especieDoForm(){
+  const v = $("f-especie").value;
+  if (v==="__novo") return tituloCaso(limpa($("f-outro").value,30));
+  return especies().find(s=>s.k===v)?.nome || "";
+}
+let previaTimer;
+function atualizaPrevia(){
+  clearTimeout(previaTimer);
+  previaTimer = setTimeout(()=>{
+    const sps = especies();
+    if (tipoAtual()==="comunidade"){
+      const esp = especieDoForm() || "Seu bicho";
+      const todas = sps.map(s=>({nome:s.nome}));
+      if (!todas.some(s=>chave(s.nome)===chave(esp))) todas.push({nome:esp});
+      montaCamisa($("previa-camisa"), corEscolhida, esp, limpa($("f-nome").value,60) || "Sua comunidade", todas);
+      $("previa-txt").textContent = "Na frente, o bicho da comunidade pequeno no peito. Nas costas, a arte do Levante com todos os bichos, incluindo o de vocês. A cor é a que vocês escolherem.";
+    } else {
+      const t = tribos().find(t=>t.nome===$("f-tribo").value);
+      if (t){ montaCamisa($("previa-camisa"), t.cor, t.bicho, t.nome, sps); $("previa-txt").textContent = "Esta é a camisa da comunidade "+t.nome+". Você entra como "+t.bicho+"."; }
+      else { montaCamisa($("previa-camisa"), "#fbf6ee", "Bicho", "", sps); $("previa-txt").textContent = "Escolha uma comunidade para ver a camisa dela."; }
+    }
+  }, 120);
+}
+function mensagem(tipo, txt){ const m=$("msg"); m.className="msg on "+tipo; m.textContent=txt; }
+$("form").addEventListener("submit", async ev=>{
+  ev.preventDefault(); if (enviando) return;
+  const com = tipoAtual()==="comunidade";
+  const nome = limpa($("f-nome").value,60);
+  if (!nome){ mensagem("erro", com ? "Escreva o nome da comunidade." : "Escreva o seu nome para a comunidade saber quem chegou."); $("f-nome").focus(); return; }
+  let entrada;
+  if (com){
+    const bicho = especieDoForm();
+    if (!bicho){ mensagem("erro","Dê um nome ao bicho da comunidade."); $("f-outro").focus(); return; }
+    if (tribos().some(t=>chave(t.nome)===chave(nome) && !mine.some(m=>m.tipo==="comunidade" && chave(m.nome)===chave(nome)))){ mensagem("erro","Já existe uma comunidade com esse nome. Se vocês são a mesma comunidade, falem com a organização."); return; }
+    const tamanho = $("f-tamanho").value;
+    if (!tamanho){ mensagem("erro","Conte o tamanho atual da comunidade."); $("f-tamanho").focus(); return; }
+    const venda = $("f-venda").value;
+    if (!venda){ mensagem("erro","Conte quantas camisas a comunidade espera vender."); $("f-venda").focus(); return; }
+    const descricao = limpa($("f-descricao").value,400);
+    if (descricao.length < 20){ mensagem("erro","Conte em pelo menos uma frase quem é a comunidade."); $("f-descricao").focus(); return; }
+    const tracos = {}; EIXOS.forEach(x=>tracos[x.k] = Number($("t-"+x.k).value));
+    entrada = {tipo:"comunidade", nome, bicho, cor:corEscolhida, tamanho, venda, vendaTxt:limpa($("f-venda-txt").value,140), descricao, historia:limpa($("f-historia").value,240), tracos, link:limpa($("f-link").value,80), angustia:limpa($("f-angustia").value,140), em:Date.now()};
+  } else {
+    const t = tribos().find(t=>t.nome===$("f-tribo").value);
+    if (!t){ mensagem("erro","Escolha uma comunidade que já existe. Pessoas entram em espécies já fundadas."); $("f-tribo").focus(); return; }
+    entrada = {tipo:"pessoa", nome, comunidade:t.nome, bicho:t.bicho, angustia:limpa($("f-angustia").value,140), em:Date.now()};
+  }
+  if (!db || !uid){ mensagem("info","As inscrições não estão abertas nesta visualização. Entre na sua conta Claude pelo link do Levante para se inscrever."); return; }
+  if (!podeEscrever){ mensagem("info","Você pode ver o Levante, mas o seu acesso não permite inscrever. Peça a quem compartilhou o link acesso de Contribuidor."); return; }
+  const nova = mine.concat([entrada]).slice(-10);
+  enviando = true; const btn = $("btn-enviar"), txtBtn = btn.textContent; btn.disabled = true; btn.textContent = "Soltando…";
+  try {
+    await db.doc("inscricoes/"+uid).set({entradas:nova, atualizado:Date.now()});
+    mine = nova;
+    mensagem("ok", com ? "A comunidade "+nome+" foi fundada com o bicho "+entrada.bicho+". Ela já aparece no Bichário." : nome+" entrou na comunidade "+entrada.comunidade+" como "+entrada.bicho+".");
+    $("form").reset(); $("tipo-com").checked = !!com; $("tipo-pessoa").checked = !com; corEscolhida = "#fbf6ee";
+    ["c-historia","c-angustia","c-descricao"].forEach(id=>$(id).textContent = $(id).textContent.replace(/^\d+/,"0"));
+    trocaTipo(); confete(160); renderMinhas();
+  } catch(e){
+    if (e && e.code==="invalid_argument"){ podeEscrever=false; mensagem("info","Você pode ver o Levante, mas o seu acesso não permite inscrever. Peça a quem compartilhou o link acesso de Contribuidor."); }
+    else if (e && e.code==="quota_exceeded") mensagem("erro","O Bichário lotou por enquanto. Avise a organização do Levante.");
+    else mensagem("erro","Não deu para enviar agora. Tente de novo em alguns segundos.");
+  } finally { enviando=false; btn.disabled=false; btn.textContent=txtBtn; }
+});
+function renderMinhas(){
+  const box = $("minhas"); box.innerHTML = "";
+  if (!mine.length) return;
+  const h = document.createElement("h3"); h.textContent = "Suas inscrições"; h.style.fontSize="16px"; box.append(h);
+  mine.forEach((e,i)=>{
+    const it = document.createElement("div"); it.className="item"; it.style.setProperty("--c", e.cor || "#18d18a");
+    const t = document.createElement("div"); const b = document.createElement("b"); b.textContent = e.nome;
+    const s = document.createElement("small"); s.textContent = e.tipo==="comunidade" ? "Comunidade · "+e.bicho : "Na comunidade "+e.comunidade+" · "+e.bicho;
+    t.append(b,s);
+    const rm = document.createElement("button"); rm.type="button"; rm.textContent="Retirar"; rm.setAttribute("aria-label","Retirar a inscrição de "+e.nome);
+    rm.addEventListener("click", async ()=>{
+      if (enviando) return; enviando = true; rm.disabled = true;
+      const nova = mine.filter((_,j)=>j!==i);
+      try { await db.doc("inscricoes/"+uid).set({entradas:nova, atualizado:Date.now()}); mine = nova; renderMinhas(); }
+      catch(err){ rm.disabled=false; mensagem("erro","Não deu para retirar agora. Tente de novo."); }
+      finally { enviando=false; }
+    });
+    it.append(t,rm); box.append(it);
+  });
+}
+
+/* ---------- ASSEMBLEIA ---------- */
+function renderMural(){
+  const m = $("mural"); m.innerHTML = "";
+  const lista = entries.filter(e=>e.angustia).sort((a,b)=>b.em-a.em).slice(0,60);
+  lista.forEach(e=>{
+    const c = document.createElement("blockquote"); c.className="angustia"; c.style.setProperty("--c", e.cor && e.tipo==="comunidade" ? e.cor : "#ff5ba8");
+    const p = document.createElement("div"); p.textContent = e.angustia;
+    const f = document.createElement("footer"); const a = document.createElement("span"); a.textContent = e.nome; const b = document.createElement("span"); b.textContent = e.bicho;
+    f.append(a,b); c.append(p,f); m.append(c);
+  });
+  const conv = document.createElement("div"); conv.className="angustia convite";
+  conv.textContent = lista.length ? "Tem mais angústia guardada? Inscreva-se e leve a sua para a assembleia." : "A assembleia ainda está vazia. Nunca houve uma, lembra? Inscreva-se e fale primeiro.";
+  m.append(conv);
+}
+
+function renderTudo(){
+  const sps = especies(), trs = tribos();
+  $("p-tribos").textContent = trs.length;
+  $("p-esp").textContent = sps.length;
+  opcoesForm(); renderBichario(); renderMural(); renderMinhas(); atualizaPrevia();
+}
+
+/* ---------- INÍCIO ---------- */
+renderCartela(); trocaTipo(); renderTudo();
+(async function iniciarDB(){
+  if (!window.claude || typeof window.claude.use !== "function"){ renderTudo(); return; }
+  try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch(e){ db=null; }
+  if (!db){ renderTudo(); return; }
+  try { uid = user ? await user.id() : null; } catch(e){ uid = null; }
+  try { if (user){ const c = await user.can("data.write"); if (c===false) podeEscrever = false; } } catch(e){}
+  renderTudo();
+  const aviso = setTimeout(()=>{ if (!carregou){ const p=document.querySelector("#bich-slides .slide-desc"); if (p) p.textContent="As comunidades estão demorando a chegar. Elas aparecem aqui assim que carregarem."; } }, 10000);
+  db.collection("inscricoes").onSnapshot(snap=>{
+    if (!snap.metadata.fromCache){ clearTimeout(aviso); carregou = true; }
+    const novas = []; let minhas = [];
+    snap.docs.forEach(d=>{
+      const arr = Array.isArray(d.data()?.entradas) ? d.data().entradas : [];
+      arr.forEach(e=>{ const n = normaliza(e); if (n) novas.push(n); });
+      if (d.id===uid) minhas = arr;
+    });
+    entries = novas; if (!enviando) mine = minhas.slice();
+    renderTudo();
+  }, err=>{ clearTimeout(aviso); carregou = true; renderTudo(); });
+})();
+})();
+
+</script>
+</body>
+</html>
