@@ -1311,25 +1311,19 @@ $("form").addEventListener("submit", async ev=>{
   }
   if (!db || !uid){ mensagem("info","As inscrições não estão abertas nesta visualização. Entre na sua conta Claude pelo link do Levante para se inscrever."); return; }
   if (!podeEscrever){ mensagem("info","Você pode ver o Levante, mas o seu acesso não permite inscrever. Peça a quem compartilhou o link acesso de Contribuidor."); return; }
-  const nova = mine.concat([entrada]).slice(-10);
   enviando = true; const btn = $("btn-enviar"), txtBtn = btn.textContent; btn.disabled = true; btn.textContent = "Soltando…";
   try {
-    await db.doc("inscricoes/"+uid).set({entradas:nova, atualizado:Date.now()});
-    mine = nova;
-    if (contatoPendente){
-      try {
-        const ref = db.doc("contatos/"+uid); const atual = await ref.get();
-        const itens = (atual.exists && Array.isArray(atual.data().itens)) ? atual.data().itens.slice(-9) : [];
-        await ref.set({itens: itens.concat([contatoPendente]), atualizado: Date.now()});
-      } catch(err){ /* a tribo já foi salva; o contato pode ser reenviado */ }
-      contatoPendente = null;
-    }
-    mensagem("ok", com ? "A espécie "+nome+" foi fundada com o bicho "+entrada.bicho+". Ela já aparece no Bichário." : nome+" entrou na espécie "+entrada.comunidade+" como "+entrada.bicho+".");
+    const nova = await db.inscrever(entrada, contatoPendente); contatoPendente = null;
+    mine = mine.concat([nova]);
+    mensagem("ok", com ? "Recebemos a espécie "+nome+" ("+entrada.bicho+"). Ela entra no Bichário assim que a organização aprovar. A gente chama vocês pelo WhatsApp." : nome+" entrou na espécie "+entrada.comunidade+" como "+entrada.bicho+".");
     $("form").reset(); corEscolhida = "#fbf6ee"; const r0=document.getElementById("cor-0"); if (r0) r0.checked = true;
     ["c-historia","c-angustia","c-descricao"].forEach(id=>$(id).textContent = $(id).textContent.replace(/^\d+/,"0"));
     trocaTipo(); confete(160); renderMinhas();
   } catch(e){
-    if (e && e.code==="invalid_argument"){ podeEscrever=false; mensagem("info","Você pode ver o Levante, mas o seu acesso não permite inscrever. Peça a quem compartilhou o link acesso de Contribuidor."); }
+    if (e && e.code==="nome_em_uso") mensagem("erro","Já existe uma espécie com esse nome. Se vocês são a mesma comunidade, falem com a organização.");
+    else if (e && e.code==="limite") mensagem("erro","Este aparelho já fez muitas inscrições. Fale com a organização do Levante.");
+    else if (e && e.code==="especie_inexistente") mensagem("erro","Essa espécie ainda não está aberta para novas pessoas. Escolha outra.");
+    else if (e && e.code==="invalid_argument"){ podeEscrever=false; mensagem("info","Você pode ver o Levante, mas o seu acesso não permite inscrever. Peça a quem compartilhou o link acesso de Contribuidor."); }
     else if (e && e.code==="quota_exceeded") mensagem("erro","O Bichário lotou por enquanto. Avise a organização do Levante.");
     else mensagem("erro","Não deu para enviar agora. Tente de novo em alguns segundos.");
   } finally { enviando=false; btn.disabled=false; btn.textContent=txtBtn; }
@@ -1338,21 +1332,19 @@ function renderMinhas(){
   const box = $("minhas"); box.innerHTML = "";
   if (!mine.length) return;
   const h = document.createElement("h3"); h.textContent = "Suas inscrições"; h.style.fontSize="16px"; box.append(h);
-  mine.forEach((e,i)=>{
+  const SELO = {pendente:"Aguardando aprovação", aprovada:"No Bichário", recusada:"Não aprovada", removida:"Retirada"};
+  mine.forEach(e=>{
     const it = document.createElement("div"); it.className="item"; it.style.setProperty("--c", e.cor || "#18d18a");
     const t = document.createElement("div"); const b = document.createElement("b"); b.textContent = e.nome;
     const s = document.createElement("small"); s.textContent = e.tipo==="comunidade" ? "Espécie · "+e.bicho : "Na espécie "+e.comunidade+" · "+e.bicho;
     t.append(b,s);
-    const rm = document.createElement("button"); rm.type="button"; rm.textContent="Retirar"; rm.setAttribute("aria-label","Retirar a inscrição de "+e.nome);
-    rm.addEventListener("click", async ()=>{
-      if (enviando) return; enviando = true; rm.disabled = true;
-      const nova = mine.filter((_,j)=>j!==i);
-      try { await db.doc("inscricoes/"+uid).set({entradas:nova, atualizado:Date.now()}); mine = nova; renderMinhas(); }
-      catch(err){ rm.disabled=false; mensagem("erro","Não deu para retirar agora. Tente de novo."); }
-      finally { enviando=false; }
-    });
-    it.append(t,rm); box.append(it);
+    const st = e.status || "aprovada", selo = document.createElement("small");
+    selo.textContent = SELO[st] || st; selo.style.cssText = "white-space:nowrap;font-weight:600;color:"+(st==="aprovada"?"var(--verde)":st==="pendente"?"var(--amarelo)":"var(--giz-2)");
+    it.append(t,selo); box.append(it);
   });
+  const nota = document.createElement("small"); nota.style.cssText="display:block;margin-top:8px;color:var(--giz-2)";
+  nota.textContent = "Para corrigir ou retirar uma inscrição, fale com a organização do Levante.";
+  box.append(nota);
 }
 
 /* ---------- ASSEMBLEIA ---------- */
@@ -1495,8 +1487,8 @@ trocaTipo(); renderTudo(); renderEnquete();
     const novas = []; let minhas = [];
     snap.docs.forEach(d=>{
       const arr = Array.isArray(d.data()?.entradas) ? d.data().entradas : [];
-      arr.forEach(e=>{ const n = normaliza(e); if (n) novas.push(n); });
-      if (d.id===uid) minhas = arr;
+      if (d.id===uid){ minhas = arr; return; } /* as aprovadas já chegam pela lista pública */
+      arr.forEach(e=>{ if (e && e.status && e.status!=="aprovada") return; const n = normaliza(e); if (n) novas.push(n); });
     });
     entries = novas; if (!enviando) mine = minhas.slice();
     renderTudo();

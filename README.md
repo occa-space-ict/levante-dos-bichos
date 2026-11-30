@@ -13,11 +13,20 @@ Na pasta deste pacote, no terminal:
     vercel --prod
 Na pergunta do nome do projeto use `levante-dos-bichos`. O endereço será levante-dos-bichos.vercel.app (se estiver livre). Domínio próprio: Vercel > Projeto > Settings > Domains.
 
-## 2. Ligar as inscrições à planilha
-1. Crie uma planilha no Google Sheets.
-2. Extensões > Apps Script, cole o conteúdo de `apps-script.gs`.
-3. Implantar > Nova implantação > Aplicativo da Web. Executar como: Eu. Quem tem acesso: Qualquer pessoa.
-4. Copie a URL que termina em `/exec` e cole em `config.js`, em `window.LEVANTE_PLANILHA = "..."`.
-5. Rode `vercel --prod` de novo.
-A planilha ganha as abas `inscricoes`, `contatos` e `votos`. A aba `contatos` (e-mail e telefone) nunca aparece no site.
-Enquanto `config.js` estiver vazio, cada visitante só vê as próprias inscrições, guardadas no navegador dele.
+## 2. Ligar as inscrições à planilha (com aprovação)
+1. Com a conta da OCCA, crie uma planilha no Google Sheets.
+2. Extensões > Apps Script. Apague o que houver, cole o conteúdo de `apps-script.gs` e salve.
+3. Escolha a função `configurar` e clique em Executar. Autorize. Isso cria as abas `especies`, `pessoas` e `votos`.
+4. Implantar > Nova implantação > Aplicativo da Web. Executar como: Eu. Quem pode acessar: Qualquer pessoa.
+5. Copie a URL que termina em `/exec` e cole em `config.js`, em `window.LEVANTE_PLANILHA = "..."`. O site atualiza sozinho ao enviar para o `main`.
+
+### Como funciona
+- Comunidade inscrita chega na aba `especies` como **pendente** e a conta da OCCA recebe um e-mail.
+- Troque o status para **aprovada** e em até 1 minuto ela aparece no Bichário. **recusada** tira do ar.
+- Para corrigir nome, bicho ou descrição, edite a célula direto na planilha.
+- Pessoas avulsas entram direto na aba `pessoas` (status **aprovada**). Para tirar alguém: **removida**.
+- `responsavel`, `contato` e `uid` nunca saem da planilha.
+- Quem se inscreveu vê o status em "Suas inscrições". Mudanças são pedidas à organização.
+- Ao mudar o `apps-script.gs`: Implantar > Gerenciar implantações > editar > Nova versão (a URL continua a mesma).
+
+Enquanto `config.js` estiver vazio, as inscrições ficam só no navegador de quem preencheu.
